@@ -1,0 +1,143 @@
+import { useMemo, useState } from "react";
+import {
+  Crown, Swords, Coins, Shield, ScrollText, Landmark, Wheat, Users,
+  ChevronRight, ChevronDown, CalendarDays, Sparkles, MapPinned, Handshake,
+  Castle, ArrowUpRight, CircleHelp, Settings2, Bell, Search, Plus, Minus,
+  BookOpen, Flag, TrendingUp, Scale, Sword, Hourglass, Compass, Star
+} from "lucide-react";
+import "./grand-strategy.css";
+
+type Nation = { id: string; name: string; ruler: string; color: string; gold: number; income: number; army: string; };
+const nations: Nation[] = [
+  { id: "bohemia", name: "České království", ruler: "Vratislav II.", color: "#bd5548", gold: 1280, income: 46, army: "4 500" },
+  { id: "empire", name: "Svatá říše římská", ruler: "Jindřich IV.", color: "#c5a15b", gold: 5200, income: 124, army: "18 000" },
+  { id: "poland", name: "Polské knížectví", ruler: "Boleslav II. Smělý", color: "#7c9a67", gold: 1840, income: 58, army: "6 200" },
+  { id: "france", name: "Francouzské království", ruler: "Filip I.", color: "#6689b1", gold: 3250, income: 96, army: "12 000" },
+  { id: "england", name: "Anglické království", ruler: "Vilém I. Dobyvatel", color: "#7197b0", gold: 2640, income: 77, army: "10 000" },
+  { id: "denmark", name: "Dánské království", ruler: "Sven II. Estridsen", color: "#ad7956", gold: 1450, income: 42, army: "5 000" },
+  { id: "hungary", name: "Uherské království", ruler: "Šalamoun", color: "#a68b51", gold: 1940, income: 62, army: "7 500" },
+  { id: "byzantium", name: "Byzantská říše", ruler: "Konstantin X. Dukas", color: "#9b7cb4", gold: 6100, income: 152, army: "22 000" }
+];
+
+const eras = [
+  { year: 1066, title: "Věk korun", subtitle: "Evropa po normanském dobytí Anglie", tag: "RANÝ STŘEDOVĚK", text: "Vilém Dobyvatel upevňuje moc v Anglii. Svatá říše římská zápasí s papežstvím a český kníže Vratislav II. hledá cestu k posílení svého postavení.", event: "Bitva u Hastingsu", detail: "Normanské vítězství u Hastingsu otevřelo Vilémovi cestu k anglické koruně. Proměnilo politickou mapu Britských ostrovů." },
+  { year: 1214, title: "Souboj králů", subtitle: "Evropa Filipa Augusta a Jana Bezzemka", tag: "VRCHOLNÝ STŘEDOVĚK", text: "Francouzská monarchie sílí. Koalice Jana Bezzemka a císaře Oty IV. se střetává s Filipem II. Augustem v boji o převahu v západní Evropě.", event: "Bitva u Bouvines", detail: "Vítězství Filipa II. Augusta 27. července 1214 zásadně posílilo francouzskou korunu a oslabilo postavení anglického krále na kontinentu." },
+  { year: 1419, title: "Čas husitů", subtitle: "Krize královské moci v českých zemích", tag: "POZDNÍ STŘEDOVĚK", text: "Po smrti Václava IV. se české země ocitají v hluboké krizi. Náboženské napětí přerůstá v revoluci, která otřese celou střední Evropou.", event: "První pražská defenestrace", detail: "Dne 30. července 1419 byli novoměstští konšelé svrženi z oken radnice. Událost se stala jedním ze spouštěčů husitských válek." },
+  { year: 1618, title: "Věk střelného prachu", subtitle: "Evropa na prahu třicetileté války", tag: "RANÝ NOVOVĚK", text: "Konfesijní napětí, dynastické ambice a soupeření Habsburků s protestantskými stavy přivádějí Evropu na pokraj rozsáhlého konfliktu.", event: "Pražská defenestrace", detail: "Dne 23. května 1618 byli místodržící vyhozeni z oken Pražského hradu. České stavovské povstání se stalo počátkem třicetileté války." },
+  { year: 1648, title: "Mír vestfálský", subtitle: "Nové uspořádání evropského řádu", tag: "VÁLKA A MÍR", text: "Po desetiletích válčení hledají evropské mocnosti cestu k novému uspořádání. Diplomaté vyjednávají o hranicích, suverenitě a náboženském soužití.", event: "Vestfálský mír", detail: "Mírové smlouvy z Münsteru a Osnabrücku v roce 1648 ukončily třicetiletou válku ve Svaté říši římské a proměnily evropskou diplomacii." }
+];
+
+const provinces = [
+  { id: "prague", name: "Praha", nation: "bohemia", x: 52, y: 48, income: 12, people: "85 tis.", desc: "Srdce českého knížectví. Pražský hrad a Vyšehrad tvoří mocenské centrum země." },
+  { id: "moravia", name: "Morava", nation: "bohemia", x: 64, y: 58, income: 9, people: "65 tis.", desc: "Úrodná země na východě, důležitá pro obchodní cesty do Uher." },
+  { id: "silesia", name: "Slezsko", nation: "poland", x: 56, y: 35, income: 7, people: "55 tis.", desc: "Pohraniční oblast mezi českým a polským mocenským prostorem." },
+  { id: "saxony", name: "Sasko", nation: "empire", x: 43, y: 30, income: 11, people: "90 tis.", desc: "Významná oblast Svaté říše římské severně od Čech." },
+  { id: "bavaria", name: "Bavorsko", nation: "empire", x: 39, y: 66, income: 14, people: "110 tis.", desc: "Bohatá vévodská země s důležitými obchodními stezkami." },
+  { id: "greater-poland", name: "Velkopolsko", nation: "poland", x: 68, y: 28, income: 10, people: "75 tis.", desc: "Jedno z historických jader polského státu." },
+  { id: "paris", name: "Paříž", nation: "france", x: 19, y: 54, income: 18, people: "130 tis.", desc: "Královské centrum Francie a důležitý uzel obchodu." },
+  { id: "normandy", name: "Normandie", nation: "france", x: 13, y: 38, income: 12, people: "80 tis.", desc: "Strategické vévodství na pobřeží Lamanšského průlivu." },
+  { id: "london", name: "Londýn", nation: "england", x: 12, y: 18, income: 16, people: "95 tis.", desc: "Hlavní město anglického království a důležitý přístav." },
+  { id: "jutland", name: "Jutsko", nation: "denmark", x: 57, y: 10, income: 8, people: "60 tis.", desc: "Dánské jádro kontrolující přístup do Baltského moře." },
+  { id: "pest", name: "Pešť", nation: "hungary", x: 79, y: 65, income: 10, people: "70 tis.", desc: "Významné centrum uherského království na Dunaji." },
+  { id: "constantinople", name: "Konstantinopol", nation: "byzantium", x: 91, y: 88, income: 24, people: "250 tis.", desc: "Císařské město na rozhraní Evropy a Asie, centrum východního Středomoří." }
+];
+
+type Tab = "overview" | "map" | "diplomacy" | "economy" | "chronicle";
+export default function GrandStrategy() {
+  const [eraIndex, setEraIndex] = useState(0);
+  const [year, setYear] = useState(1066);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [nationId, setNationId] = useState("bohemia");
+  const [provinceId, setProvinceId] = useState("prague");
+  const [gold, setGold] = useState(1280);
+  const [army, setArmy] = useState(4500);
+  const [relations, setRelations] = useState<Record<string, number>>({ empire: 24, poland: 12, france: 8, england: 5, denmark: 16, hungary: 21, byzantium: 0 });
+  const [log, setLog] = useState<string[]>(["Rok 1066: Vratislav II. upevnil své postavení v českých zemích.", "Královská rada se sešla v Praze."]);
+  const [notice, setNotice] = useState("Rada čeká na vaše rozhodnutí.");
+  const [buildings, setBuildings] = useState(1);
+  const [showEraPicker, setShowEraPicker] = useState(false);
+  const selectedNation = nations.find(n => n.id === nationId) ?? nations[0];
+  const selectedProvince = provinces.find(p => p.id === provinceId) ?? provinces[0];
+  const selectedOwner = nations.find(n => n.id === selectedProvince.nation) ?? nations[0];
+  const currentEra = eras[eraIndex];
+  const ownProvinces = provinces.filter(p => p.nation === nationId);
+  const annualIncome = selectedNation.income + buildings * 3;
+  const treasury = nationId === "bohemia" ? gold : selectedNation.gold;
+
+  const selectEra = (index: number) => {
+    const era = eras[index];
+    setEraIndex(index); setYear(era.year); setShowEraPicker(false);
+    setLog([String(era.year) + ": " + era.event + ".", "Nová kapitola evropských dějin začíná."]);
+    setNotice("Zahájili jste novou historickou kampaň.");
+  };
+  const endTurn = () => {
+    const next = year + 1;
+    setYear(next); setGold(g => g + annualIncome - 18);
+    setLog(items => [`Rok ${next}: Do pokladnice přibyly příjmy z panství.`, ...items].slice(0, 8));
+    setNotice(`Rok ${next} — výnosy panství byly připsány do pokladnice.`);
+  };
+  const improveRelation = (id: string) => {
+    const other = nations.find(n => n.id === id);
+    setRelations(r => ({ ...r, [id]: Math.min(100, (r[id] ?? 0) + 10) }));
+    setGold(g => Math.max(0, g - 35));
+    setNotice(`Vyslali jste poselstvo k dvoru: ${other?.name ?? "sousední mocnost"}.`);
+    setLog(items => [`Diplomacie: navázali jste rozhovory s mocností ${other?.name ?? ""}.`, ...items].slice(0, 8));
+  };
+  const recruit = () => {
+    if (gold < 120) { setNotice("Pokladnice nemá dostatek prostředků na nábor."); return; }
+    setGold(g => g - 120); setArmy(a => a + 500);
+    setNotice("Do zemské hotovosti nastoupilo 500 nových mužů.");
+    setLog(items => ["Vojsko: povoláno 500 nových pěšáků.", ...items].slice(0, 8));
+  };
+  const buildMarket = () => {
+    if (gold < 180) { setNotice("Na stavbu tržiště nemáte dostatek zlata."); return; }
+    setGold(g => g - 180); setBuildings(b => b + 1);
+    setNotice("Nové tržiště rozšířilo příjmy panství o 3 zlaté ročně.");
+    setLog(items => ["Hospodářství: v Praze bylo založeno nové tržiště.", ...items].slice(0, 8));
+  };
+
+  const mapNodes = useMemo(() => provinces, []);
+  return (
+    <div className="gs-app">
+      <header className="gs-topbar">
+        <div className="gs-brand"><div className="gs-crest"><Crown size={24}/></div><div><div className="gs-brand-name">KORUNY EVROPY</div><div className="gs-brand-sub">KRONIKA MOCI A VÁLEK</div></div></div>
+        <div className="gs-top-center"><span className="gs-live-dot"/><span>HISTORICKÁ KAMPAŇ</span><i/> <span>{currentEra.tag}</span></div>
+        <div className="gs-top-actions"><button aria-label="Nápověda"><CircleHelp size={17}/></button><button aria-label="Nastavení"><Settings2 size={17}/></button><button aria-label="Oznámení"><Bell size={17}/></button><div className="gs-avatar">V</div></div>
+      </header>
+
+      <section className="gs-hero">
+        <div className="gs-hero-text"><div className="gs-kicker"><span/> EVROPA • {currentEra.tag}</div><h1>{currentEra.title}</h1><p>{currentEra.subtitle}</p><div className="gs-hero-meta"><span><CalendarDays size={15}/> LÉTA PÁNĚ {year}</span><span><Compass size={15}/> STŘEDNÍ EVROPA</span><span><BookOpen size={15}/> HISTORICKÝ REŽIM</span></div></div>
+        <div className="gs-hero-event"><div className="gs-event-label"><Sparkles size={14}/> UDÁLOST DOBY</div><div className="gs-event-title">{currentEra.event}</div><p>{currentEra.detail}</p><button onClick={() => setTab("chronicle")}>Otevřít kroniku <ArrowUpRight size={14}/></button></div>
+        <div className="gs-hero-year"><span>ROK</span><strong>{year}</strong><small>LETOPIS</small></div>
+      </section>
+
+      <div className="gs-commandbar">
+        <div className="gs-ruler"><div className="gs-ruler-crest" style={{ background: selectedNation.color }}><Crown size={19}/></div><div><span>VLÁDCE</span><strong>{selectedNation.ruler}</strong><small>{selectedNation.name}</small></div><button className="gs-switch" onClick={() => setShowEraPicker(v => !v)}><ChevronDown size={16}/> ZMĚNIT ÉRU</button></div>
+        <div className="gs-resources"><div className="gs-resource"><Coins/><div><span>POKLADNICE</span><strong>{treasury.toLocaleString("cs-CZ")} <small>zl.</small></strong></div></div><div className="gs-resource"><TrendingUp/><div><span>ROČNÍ PŘÍJEM</span><strong>+{annualIncome} <small>zl.</small></strong></div></div><div className="gs-resource"><Shield/><div><span>VOJSKO</span><strong>{nationId === "bohemia" ? army.toLocaleString("cs-CZ") : selectedNation.army}</strong></div></div><button className="gs-next-year" onClick={endTurn}><Hourglass size={16}/> UKONČIT ROK <ChevronRight size={16}/></button></div>
+      </div>
+
+      {showEraPicker && <div className="gs-era-picker"><div className="gs-picker-head"><strong>Vyberte historickou kapitolu</strong><span>Každá éra otevírá novou výzvu</span></div><div className="gs-era-grid">{eras.map((e, i) => <button key={e.year} className={i === eraIndex ? "active" : ""} onClick={() => selectEra(i)}><span>{e.tag}</span><strong>{e.year}</strong><b>{e.title}</b><small>{e.event}</small></button>)}</div></div>}
+
+      <nav className="gs-tabs">
+        {([["overview","Přehled",Landmark],["map","Mapa Evropy",MapPinned],["diplomacy","Diplomacie",Handshake],["economy","Hospodářství",Coins],["chronicle","Kronika",ScrollText]] as const).map(([id,label,Icon]) => <button key={id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}><Icon size={16}/>{label}{tab === id && <i/>}</button>)}
+      </nav>
+
+      <main className="gs-main">
+        <div className="gs-main-heading"><div><div className="gs-section-eyebrow">KRÁLOVSKÁ RADA • {year}</div><h2>{tab === "overview" ? "Přehled panství" : tab === "map" ? "Mapa známého světa" : tab === "diplomacy" ? "Zahraniční vztahy" : tab === "economy" ? "Správa království" : "Kronika událostí"}</h2></div><div className="gs-heading-right"><span className="gs-autosave"><span/> POSTUP ULOŽEN V TOMTO ZAŘÍZENÍ</span><button className="gs-icon-btn"><Search size={17}/></button></div></div>
+        {tab === "overview" && <div className="gs-dashboard">
+          <section className="gs-map-card"><div className="gs-card-head"><div><span className="gs-section-eyebrow">POLITICKÁ SITUACE</span><h3>Evropa v proměnách času</h3></div><button onClick={() => setTab("map")}>Podrobná mapa <ArrowUpRight size={14}/></button></div><div className="gs-map-wrap"><div className="gs-map-paper"><div className="gs-map-water">MARE GERMANICUM</div><svg viewBox="0 0 760 470" role="img" aria-label="Stylizovaná mapa Evropy s vyznačenými historickými centry"><defs><pattern id="paperLines" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18L18 0" stroke="#9e8d68" strokeOpacity=".09" strokeWidth=".7"/></pattern><filter id="soft"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="760" height="470" fill="url(#paperLines)"/><path d="M50 95 L125 65 193 82 230 130 207 190 250 220 230 280 172 314 130 288 88 245 58 180Z" fill="#b9aa86" stroke="#81785f" strokeWidth="2"/><path d="M250 85 L345 48 432 75 486 125 452 195 388 220 320 192 260 155Z" fill="#c6b895" stroke="#81785f" strokeWidth="2"/><path d="M245 210 L330 190 408 220 440 280 397 350 315 370 258 320 220 270Z" fill="#c0b18c" stroke="#81785f" strokeWidth="2"/><path d="M445 65 L545 48 632 95 690 170 652 225 570 212 512 168 460 130Z" fill="#c7b995" stroke="#81785f" strokeWidth="2"/><path d="M445 245 L535 218 610 252 652 322 610 390 535 410 465 355 425 295Z" fill="#b7a982" stroke="#81785f" strokeWidth="2"/><path d="M100 40 L130 18 153 38 146 86 122 95Z" fill="#c6b895" stroke="#81785f"/><path d="M390 25 L415 5 438 29 423 73 398 68Z" fill="#c6b895" stroke="#81785f"/><path d="M590 405 L635 388 672 412 654 452 610 448Z" fill="#c6b895" stroke="#81785f"/><g fill="none" stroke="#8e8063" strokeWidth="1.5" strokeDasharray="4 5"><path d="M105 150 Q220 100 320 150T560 145"/><path d="M190 280 Q340 220 490 285T630 320"/><path d="M350 60 Q390 180 360 340"/></g><text x="96" y="215" className="gs-map-label">FRANCIA</text><text x="338" y="116" className="gs-map-label">GERMANIA</text><text x="312" y="292" className="gs-map-label">BOHEMIA</text><text x="565" y="135" className="gs-map-label">POLONIA</text><text x="535" y="330" className="gs-map-label">HUNGARIA</text><text x="142" y="64" className="gs-map-small">ANGLIA</text><text x="402" y="27" className="gs-map-small">DANIA</text><text x="618" y="434" className="gs-map-small">BIZANC</text>{mapNodes.map(p => {const owner = nations.find(n=>n.id===p.nation)!; const x = p.x*7.2, y=p.y*4.7; return <g key={p.id} className="gs-map-marker" onClick={() => {setProvinceId(p.id);setTab("map");}}><circle cx={x} cy={y} r="15" fill={owner.color} opacity=".22" filter="url(#soft)"/><circle cx={x} cy={y} r="8" fill={owner.color} stroke="#f4e4bc" strokeWidth="2"/><circle cx={x} cy={y} r="2" fill="#fff2d0"/><title>{p.name} — {owner.name}</title></g>})}</svg><div className="gs-map-compass">N<br/><span>✦</span></div><div className="gs-map-caption">EUROPA • SCHEMATICKÁ MAPA MOCENSKÝCH CENTER</div></div></div><div className="gs-map-footer"><span><i style={{background:"#bd5548"}}/> České země</span><span><i style={{background:"#c5a15b"}}/> Říše</span><span><i style={{background:"#7c9a67"}}/> Polsko</span><span><i style={{background:"#6689b1"}}/> Francie</span><span className="gs-map-note">Výběrem značky otevřete provincii</span></div></section>
+          <aside className="gs-side-stack"><section className="gs-card gs-court-card"><div className="gs-card-head"><div><span className="gs-section-eyebrow">VAŠE PANSTVÍ</span><h3>{selectedNation.name}</h3></div><div className="gs-mini-crest" style={{background:selectedNation.color}}><Crown size={17}/></div></div><div className="gs-court-ruler">{selectedNation.ruler}<small>VLÁDNOUCÍ PANOVNÍK</small></div><div className="gs-court-stats"><div><span>Držené provincie</span><b>{ownProvinces.length || "—"}</b></div><div><span>Vojenská síla</span><b>{nationId === "bohemia" ? army.toLocaleString("cs-CZ") : selectedNation.army}</b></div><div><span>Stabilita země</span><b className="gs-green">Stabilní</b></div></div><button className="gs-outline-wide" onClick={() => setTab("economy")}>Spravovat panství <ChevronRight size={15}/></button></section>
+          <section className="gs-card gs-event-card"><div className="gs-section-eyebrow">Z HISTORICKÝCH PRAMENŮ</div><div className="gs-quote-mark">“</div><p>{currentEra.text}</p><div className="gs-event-source">KONTEXT DOBY • {year}</div></section></aside>
+          <section className="gs-card gs-nations-card"><div className="gs-card-head"><div><span className="gs-section-eyebrow">MOCENSKÁ ROVNOVÁHA</span><h3>Evropské dvory</h3></div><button onClick={() => setTab("diplomacy")}>Diplomatická síť <ArrowUpRight size={14}/></button></div><div className="gs-nation-list">{nations.map(n=><button key={n.id} className={nationId===n.id?"selected":""} onClick={()=>{setNationId(n.id);if(n.id==="bohemia"){setGold(1280);setArmy(4500)}}}><span className="gs-nation-swatch" style={{background:n.color}}/><span className="gs-nation-name"><b>{n.name}</b><small>{n.ruler}</small></span><span className="gs-nation-army"><Shield size={14}/>{n.army}</span><ChevronRight size={15}/></button>)}</div></section>
+          <section className="gs-card gs-actions-card"><div className="gs-section-eyebrow">ROZHODNUTÍ RADY</div><h3>Co učiníte dál?</h3><div className="gs-action-grid"><button onClick={recruit}><span><Swords/></span><b>Posílit vojsko</b><small>Nábor 500 mužů · 120 zl.</small></button><button onClick={buildMarket}><span><Wheat/></span><b>Rozvíjet obchod</b><small>Nové tržiště · 180 zl.</small></button><button onClick={()=>setTab("diplomacy")}><span><Handshake/></span><b>Vyslat posly</b><small>Upevnit vztahy se sousedy</small></button></div></section>
+        </div>}
+        {tab === "map" && <div className="gs-two-col"><section className="gs-card gs-map-detail"><div className="gs-card-head"><div><span className="gs-section-eyebrow">ÚZEMÍ A HRANICE</span><h3>Provinční přehled</h3></div><span className="gs-map-badge">12 HISTORICKÝCH CENTER</span></div><div className="gs-province-grid">{provinces.map(p=>{const owner=nations.find(n=>n.id===p.nation)!;return <button key={p.id} className={provinceId===p.id?"active":""} onClick={()=>setProvinceId(p.id)}><i style={{background:owner.color}}/><b>{p.name}</b><small>{owner.name}</small><span>+{p.income} zl. / rok</span></button>})}</div></section><section className="gs-card gs-province-detail"><div className="gs-section-eyebrow">VYBRANÁ PROVINCIE</div><h3>{selectedProvince.name}</h3><div className="gs-province-banner" style={{background:selectedOwner.color}}><Castle size={34}/><span>{selectedOwner.name}</span></div><p>{selectedProvince.desc}</p><div className="gs-province-stats"><div><span>Obyvatelstvo</span><b>{selectedProvince.people}</b></div><div><span>Roční výnos</span><b>{selectedProvince.income} zl.</b></div><div><span>Vlastník</span><b>{selectedOwner.name}</b></div></div><button className="gs-outline-wide" onClick={()=>setTab("diplomacy")}>Jednat s vlastníkem <Handshake size={15}/></button></section></div>}
+        {tab === "diplomacy" && <div className="gs-card gs-full-card"><div className="gs-card-head"><div><span className="gs-section-eyebrow">VYSLANECTVÍ A SMLOUVY</span><h3>Vztahy evropských dvorů</h3></div><span className="gs-map-badge">DIPLOMACIE</span></div><div className="gs-diplomacy-list">{nations.filter(n=>n.id!==nationId).map(n=>{const value=relations[n.id]??0;return <div className="gs-diplomacy-row" key={n.id}><i style={{background:n.color}}/><div className="gs-dip-name"><b>{n.name}</b><small>{n.ruler}</small></div><div className="gs-relation"><div><span>VZTAHY</span><b>{value>50?"Přátelské":value>15?"Srdečné":value>=0?"Neutrální":"Napjaté"}</b></div><div className="gs-meter"><i style={{width:`${Math.max(4,Math.min(100,(value+100)/2))}%`}}/></div></div><button onClick={()=>improveRelation(n.id)} disabled={gold<35}>Vyslat poselstvo · 35 zl.</button></div>})}</div></div>}
+        {tab === "economy" && <div className="gs-two-col"><section className="gs-card gs-full-card"><div className="gs-section-eyebrow">KRÁLOVSKÁ POKLADNICE</div><h3>Hospodářství a rozvoj</h3><div className="gs-economy-total"><Coins size={27}/><div><span>DISPONIBILNÍ PROSTŘEDKY</span><strong>{gold.toLocaleString("cs-CZ")} <small>zlatých</small></strong></div></div><div className="gs-economy-row"><span>Výnosy panství</span><b>+{annualIncome} zl. / rok</b></div><div className="gs-economy-row"><span>Správa a vojsko</span><b className="gs-red">−18 zl. / rok</b></div><div className="gs-economy-row total"><span>Čistý roční výnos</span><b className="gs-green">+{annualIncome-18} zl.</b></div></section><section className="gs-card gs-full-card"><div className="gs-section-eyebrow">INVESTICE</div><h3>Rozvoj země</h3><div className="gs-investment"><div className="gs-invest-icon"><Wheat/></div><div><b>Tržiště a obchodní stezky</b><small>Každé tržiště zvyšuje roční příjem o 3 zlaté.</small></div><button onClick={buildMarket} disabled={gold<180}><Plus size={14}/> 180 zl.</button></div><div className="gs-investment"><div className="gs-invest-icon"><Castle/></div><div><b>Pohraniční opevnění</b><small>Posiluje obranu a bezpečnost země. (Připravujeme)</small></div><button disabled><Hourglass size={14}/> Brzy</button></div><div className="gs-investment"><div className="gs-invest-icon"><Users/></div><div><b>Královská hotovost</b><small>500 nových pěšáků do zemského vojska.</small></div><button onClick={recruit} disabled={gold<120}><Plus size={14}/> 120 zl.</button></div></section></div>}
+        {tab === "chronicle" && <div className="gs-two-col"><section className="gs-card gs-full-card"><div className="gs-section-eyebrow">LETOPISECKÝ ZÁPIS</div><h3>{currentEra.event}</h3><p className="gs-chronicle-lead">{currentEra.detail}</p><div className="gs-chronicle-date"><CalendarDays size={16}/> Historický mezník · {currentEra.year}</div><div className="gs-divider"/><div className="gs-section-eyebrow">UDÁLOSTI VAŠEHO PANOVÁNÍ</div><div className="gs-log">{log.map((entry,i)=><div key={i}><span>{i===0?"NYNÍ":"ZÁZNAM"}</span><p>{entry}</p></div>)}</div></section><section className="gs-card gs-full-card"><div className="gs-section-eyebrow">ČASOVÁ OSA EVROPY</div><h3>Od Hastingsu k Vestfálu</h3><div className="gs-timeline">{eras.map((e,i)=><button key={e.year} className={i===eraIndex?"active":""} onClick={()=>selectEra(i)}><span>{e.year}</span><i/><div><b>{e.event}</b><small>{e.title}</small></div></button>)}</div></section></div>}
+        <div className="gs-notice"><Sparkles size={15}/><span>{notice}</span><button onClick={()=>setNotice("Rada čeká na vaše rozhodnutí.")}>Rozumím</button></div>
+      </main>
+      <footer className="gs-footer"><div><Crown size={15}/> KORUNY EVROPY <span>— HISTORICKÁ GRAND STRATEGIE</span></div><span>VERZE 2.0 • KRONIKA EVROPY</span></footer>
+    </div>
+  );
+}
