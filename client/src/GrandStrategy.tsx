@@ -33,9 +33,9 @@ const provinces = [
   { id: "prague", name: "Praha", nation: "bohemia", income: 12, people: "85 tis.", neighbors: ["usti", "litomerice", "zatecko", "kourimsko", "boleslavsko", "plzen", "ceske-budejovice", "brno", "silesia", "saxony", "bavaria"], desc: "Srdce českého knížectví. Pražský hrad a Vyšehrad tvoří mocenské centrum země." },
   { id: "usti", name: "Ústí nad Labem", nation: "bohemia", income: 7, people: "8 tis.", neighbors: ["prague", "litomerice", "boleslavsko", "zatecko", "saxony"], desc: "Oblast dolního Labe, strategická obchodní brána z české kotliny do Saska. Význam městského centra se rozvíjel postupně." },
   { id: "litomerice", name: "Litoměřicko", nation: "bohemia", income: 6, people: "—", neighbors: ["usti", "boleslavsko", "kourimsko", "prague"], desc: "Úrodná oblast dolního Polabí a významná cesta podél Labe. Jde o historický region, nikoli moderní městskou provincii." },
-  { id: "zatecko", name: "Žatecko", nation: "bohemia", income: 6, people: "—", neighbors: ["usti", "cheb", "plzen", "prague"], desc: "Západo-severozápadní oblast Čech s úrodnou krajinou a cestami k Poohří." },
+  { id: "zatecko", name: "Žatecko", nation: "bohemia", income: 6, people: "—", neighbors: ["usti", "cheb", "plzen", "prague", "kladensko"], desc: "Západo-severozápadní oblast Čech s úrodnou krajinou a cestami k Poohří." },
   { id: "kourimsko", name: "Kouřimsko", nation: "bohemia", income: 7, people: "—", neighbors: ["prague", "litomerice", "boleslavsko", "hradecko"], desc: "Historická oblast středních Čech, jedno z důležitých raně středověkých správních center." },
-  { id: "boleslavsko", name: "Boleslavsko", nation: "bohemia", income: 7, people: "—", neighbors: ["usti", "litomerice", "kourimsko", "hradecko", "prague"], desc: "Oblast severovýchodně od Prahy s vazbami na Polabí a severní obchodní cesty." },
+  { id: "boleslavsko", name: "Boleslavsko", nation: "bohemia", income: 7, people: "—", neighbors: ["usti", "litomerice", "kourimsko", "hradecko", "prague", "chrudimsko"], desc: "Oblast severovýchodně od Prahy s vazbami na Polabí a severní obchodní cesty." },
   { id: "hradecko", name: "Hradecko", nation: "bohemia", income: 7, people: "—", neighbors: ["boleslavsko", "kourimsko", "opavsko", "silesia", "chrudimsko", "kladsk"], desc: "Východočeská oblast na cestách k Orlici, Kladsko a Slezsku." },
   { id: "opavsko", name: "Opavsko", nation: "bohemia", income: 6, people: "—", neighbors: ["hradecko", "olomouc", "ostravsko", "silesia"], desc: "Severovýchodní pohraniční oblast Moravy a Slezska, důležitá pro spojení s hornoslezským prostorem." },
   { id: "ostravsko", name: "Ostravsko", nation: "bohemia", income: 7, people: "—", neighbors: ["opavsko", "olomouc", "moravia", "silesia", "prerovsko"], desc: "Historická oblast horní Odry na pomezí Moravy a Slezska. Ostrava byla v raném středověku malou osadou; její pozdější průmyslový význam do roku 1066 nepatří." },
@@ -46,7 +46,7 @@ const provinces = [
   { id: "znojemsko", name: "Znojemsko", nation: "bohemia", income: 6, people: "—", neighbors: ["jihlava", "brno", "moravia", "pest"], desc: "Jihozápadní Morava na cestách k Dyji a dolnímu toku Dunaje." },
   { id: "prerovsko", name: "Přerovsko", nation: "bohemia", income: 6, people: "—", neighbors: ["olomouc", "ostravsko", "opavsko", "brno", "moravia"], desc: "Střední Morava a průchod mezi Hornomoravským úvalem a oblastí horní Odry." },
   { id: "kladsk", name: "Kladsko", nation: "bohemia", income: 5, people: "—", neighbors: ["hradecko", "silesia", "opavsko", "olomouc"], desc: "Historické pohraniční území mezi Čechami a Slezskem; jeho politická příslušnost se v dějinách měnila." },
-  { id: "cheb", name: "Cheb", nation: "bohemia", income: 6, people: "5 tis.", neighbors: ["usti", "zatecko", "plzen", "bavaria"], desc: "Západní pohraniční oblast na cestách mezi Čechami, Frankami a Bavorskem." },
+  { id: "cheb", name: "Cheb", nation: "bohemia", income: 6, people: "5 tis.", neighbors: ["usti", "zatecko", "plzen", "bavaria", "kladensko", "domazlicko"], desc: "Západní pohraniční oblast na cestách mezi Čechami, Frankami a Bavorskem." },
   { id: "plzen", name: "Plzeň", nation: "bohemia", income: 7, people: "6 tis.", neighbors: ["prague", "cheb", "zatecko", "ceske-budejovice", "bavaria", "domazlicko", "kladensko"], desc: "Západočeská oblast na cestách k Norimberku; dnešní městské centrum vzniklo později." },
   { id: "ceske-budejovice", name: "České Budějovice", nation: "bohemia", income: 6, people: "4 tis.", neighbors: ["prague", "plzen", "bavaria", "moravia", "domazlicko", "jihlava"], desc: "Jihočeské centrum na obchodních cestách podél Vltavy a směrem k Dunaji." },
   { id: "brno", name: "Brno", nation: "bohemia", income: 8, people: "10 tis.", neighbors: ["prague", "moravia", "olomouc", "pest", "chrudimsko", "jihlava", "znojemsko", "prerovsko"], desc: "Významné moravské centrum a křižovatka cest mezi Čechami, Polskem a Uhrami." },
@@ -92,7 +92,7 @@ const buildProvinceCells = (points: MapPoint[]) => points.map(point => {
 });
 const provinceReligion = (id: string, era: number) => {
   if (id === "constantinople" || id === "pest" && era === 4) return "orthodox";
-  if (era >= 2 && ["prague","usti","litomerice","zatecko","kourimsko","boleslavsko","hradecko"].includes(id)) return "reform";
+  if (era >= 2 && ["prague","usti","litomerice","zatecko","kourimsko","boleslavsko","hradecko","kladensko","chrudimsko","jihlava","znojemsko","prerovsko","domazlicko","kladsk"].includes(id)) return "reform";
   if (era >= 3 && ["saxony","greater-poland","jutland"].includes(id)) return "protestant";
   if (era === 4 && ["paris","normandy"].includes(id)) return "mixed";
   return "catholic";
