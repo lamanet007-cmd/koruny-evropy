@@ -12,12 +12,13 @@ Dataset obsahuje GIS vrstvy pro Slezsko a vybrané země Koruny české kolem ro
 
 ### Stav v aplikaci
 - Zdroj je evidován v `client/src/data/historical-cartography.ts`.
+- Připraven je reprodukovatelný importér `scripts/import-bohemian-crown-1400.py`, který načte soubory přes Zenodo API, ověří jejich velikosti a MD5 hlavního SHP a převede geometrii i atributy do GeoJSON. Návod je v `scripts/README-historical-gis.md`.
 - Jeho stránka je odkazována přímo z mapového panelu.
-- **Geometrie zatím není importována ani zobrazována ve hře.** Shapefile je veřejně dostupný na Zenodo, ale jeho stažení do pracovního prostředí v tomto běhu selhalo. Konverze a kontrola proto ještě neproběhly; nesmí se nahrazovat ručně odhadnutými polygony.
+- **Geometrie zatím není importována ani zobrazována ve hře.** Shapefile je veřejně dostupný na Zenodo. Připravený importér zatím nebyl v tomto běhu spuštěn, takže data nebyla stažena, převedena ani ověřena; nesmí se nahrazovat ručně odhadnutými polygony.
 - Zatím žádná z herních epoch (1066, 1214, 1419, 1618, 1648) nemá v aplikaci kompletní odborně ověřenou evropskou polygonovou vrstvu.
 
 ## Pravidla pro další integraci
-1. Stáhnout kompletní sadu SHP/SHX/DBF/PRJ/CPG a ověřit kontrolní součty.
+1. Spustit `python scripts/import-bohemian-crown-1400.py`; stáhnout kompletní sadu SHP/SHX/DBF/PRJ/CPG a ověřit kontrolní součty.
 2. Stáhnout `CZLands1400.shp` a všechny soubory se stejným prefixem; ověřit MD5 vůči Zenodo. Zachovat původní zdrojová data a metadata; převod do GeoJSON provádět reprodukovatelným skriptem.
 3. Zkontrolovat CRS (PRJ), geometrii, názvy a atributy v DBF; ověřit topologii a všechny kategorie přímé/lenní správy. Zjednodušovat až po transformaci do mapového CRS.
 4. Zachovat rozdíl mezi přímou správou Koruny a lenními/feudálními jednotkami; stejná barva sama o sobě neznamená stejnou správní příslušnost.
