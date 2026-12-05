@@ -100,9 +100,16 @@ export default function GrandStrategy() {
   };
   const endTurn = () => {
     const next = year + 1;
-    setYear(next); setGold(g => Math.max(0, g + annualIncome - 18));
-    setLog(items => [`Rok ${next}: Do pokladnice přibyly příjmy z panství.`, ...items].slice(0, 8));
-    setNotice(`Rok ${next} — výnosy panství byly připsány do pokladnice.`);
+    const net = annualIncome - 18;
+    setYear(next);
+    setGold(g => Math.max(0, g + net));
+    const court = nations.filter(n => n.id !== nationId)[(next + eraIndex) % (nations.length - 1)];
+    const yearlyEvent = next % 5 === 0
+      ? ` Dvůr mocnosti ${court.name} pořádá zemský sněm a upevňuje svou správu.`
+      : " Evropské dvory vybírají dávky, udržují družiny a vyjednávají se sousedy.";
+    setRelations(r => Object.fromEntries(Object.entries(r).map(([id, value]) => [id, Math.max(-100, Math.min(100, value + (next % 4 === 0 ? 1 : 0)))])));
+    setLog(items => [`Rok ${next}: příjmy +${annualIncome} zl., náklady −18 zl., čistý výnos ${net} zl.${yearlyEvent}`, ...items].slice(0, 12));
+    setNotice(`Rok ${next} — čistý roční výnos ${net} zl. Evropské dvory pokračují ve správě svých držav.`);
   };
   const improveRelation = (id: string) => {
     const other = nations.find(n => n.id === id);
