@@ -50,3 +50,30 @@
   .gs-map-focus .gs-map-paper svg{min-height:55vh;max-height:none}
   .gs-map-focus .gs-map-footer{flex-wrap:wrap}
 }
+
+
+/* Strategic campaign: field army and mobile command surface */
+.gs-field-army-card{display:flex;align-items:center;gap:12px;margin:16px 0;padding:13px;border:1px solid #78613b;background:linear-gradient(120deg,#302a1e,#22221c);border-radius:8px}
+.gs-field-army-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:8px;background:#514129;color:#f0d79d}
+.gs-field-army-card>div:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gs-field-army-card b{font:600 11px Cinzel,serif;color:#f0d79d}
+.gs-field-army-card span{font-size:11px;color:#eee4d0}
+.gs-field-army-card small{font-size:9px;color:#a89c83;line-height:1.45}
+.gs-move-army{border-color:#71875b!important;color:#c5d5a5!important}
+@media(max-width:760px){
+  .gs-tabs{position:fixed!important;top:auto!important;bottom:0!important;left:0;right:0;width:100%;height:auto!important;min-height:62px;z-index:1100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:6px 5px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #5b4b32;background:rgba(25,26,22,.97);backdrop-filter:blur(14px)}
+  .gs-tabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:48px;padding:5px 2px;font-size:8px;white-space:nowrap}
+  .gs-tabs button svg{width:18px;height:18px}
+  .gs-tabs button i{bottom:0}
+  .gs-main{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+  .gs-footer{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .gs-province-detail{position:relative;scroll-margin-bottom:90px}
+  .gs-field-army-card{align-items:flex-start}
+  .gs-map-focus{bottom:0!important}
+  .gs-map-focus .gs-tabs{display:none!important}
+}
+@media(max-width:430px){
+  .gs-tabs button{font-size:7px;letter-spacing:-.1px}
+  .gs-field-army-card{padding:11px}
+  .gs-field-army-icon{flex-basis:38px;height:38px}
+}
