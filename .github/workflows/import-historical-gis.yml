@@ -51,7 +51,7 @@ jobs:
           web = json.loads(web_path.read_text(encoding="utf-8"))
           assert web.get("type") == "FeatureCollection"
           assert len(web.get("features", [])) == len(data["features"])
-          assert web.get("metadata", {}).get("displaySimplification") == "shapely.coverage_simplify"
+          assert web.get("metadata", {}).get("displaySimplification") == "shapely.simplify(preserve_topology=True)"
           print(f"Display layer size: {web_path.stat().st_size / 1024 / 1024:.2f} MiB")
           PY
 
