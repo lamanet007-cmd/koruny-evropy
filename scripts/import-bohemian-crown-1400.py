@@ -136,9 +136,9 @@ def main() -> None:
         "metadata": {
             **collection["metadata"],
             "geometryNote": (
-                "Kartografická kopie pro vykreslení; sdílené hranice zachovány pomocí "
-                "topology-preserving coverage simplification. Plná geometrie je v "
-                "bohemian-crown-1400.geojson."
+                "Kartografická kopie pro vykreslení; každý polygon je zjednodušen samostatně "
+                "s preserve_topology=True. Drobné rozdíly na sdílených hranách mohou zůstat. "
+                "Plná zdrojová geometrie je v bohemian-crown-1400.geojson."
             ),
             "displayGeneralizationToleranceDegrees": DISPLAY_TOLERANCE_DEGREES,
             "displaySimplification": "shapely.simplify(preserve_topology=True)"
