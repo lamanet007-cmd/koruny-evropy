@@ -54,7 +54,8 @@ export default function GrandStrategy() {
   const [gameLoaded, setGameLoaded] = useState(false);
   const [gold, setGold] = useState(1280);
   const [army, setArmy] = useState(4500);
-  const [realmResources, setRealmResources] = useState<Record<string, { gold: number; army: number }>>({});
+  const [unitCounts, setUnitCounts] = useState({ infantry: 3000, archers: 1000, cavalry: 500 });
+  const [realmResources, setRealmResources] = useState<Record<string, { gold: number; army: number; units?: { infantry: number; archers: number; cavalry: number } }>>({});
   const [relations, setRelations] = useState<Record<string, number>>({ empire: 24, poland: 12, france: 8, england: 5, denmark: 16, hungary: 21, byzantium: 0 });
   const [log, setLog] = useState<string[]>(["Rok 1066: Vratislav II. upevňuje postavení českého knížete.", "Knížecí rada se sešla v Praze."]);
   const [notice, setNotice] = useState("Rada čeká na vaše rozhodnutí.");
@@ -80,6 +81,7 @@ export default function GrandStrategy() {
         if (typeof save.nationId === "string" && nations.some(n => n.id === save.nationId)) setNationId(save.nationId);
         if (typeof save.gold === "number") setGold(save.gold);
         if (typeof save.army === "number") setArmy(save.army);
+        if (save.unitCounts && typeof save.unitCounts === "object") setUnitCounts({ infantry: Number(save.unitCounts.infantry) || 0, archers: Number(save.unitCounts.archers) || 0, cavalry: Number(save.unitCounts.cavalry) || 0 });
         if (save.realmResources && typeof save.realmResources === "object") setRealmResources(save.realmResources);
         if (typeof save.buildings === "number") setBuildings(save.buildings);
         if (save.fortifications && typeof save.fortifications === "object") setFortifications(save.fortifications);
@@ -93,18 +95,18 @@ export default function GrandStrategy() {
 
   useEffect(() => {
     if (!gameLoaded) return;
-    try { localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, realmResources, buildings, fortifications, relations, ownedProvinces, log })); } catch { setNotice("Uložení není dostupné — pokračujete pouze v této relaci."); }
-  }, [gameLoaded, year, eraIndex, nationId, gold, army, realmResources, buildings, fortifications, relations, ownedProvinces, log]);
+    try { localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, unitCounts, realmResources, buildings, fortifications, relations, ownedProvinces, log })); } catch { setNotice("Uložení není dostupné — pokračujete pouze v této relaci."); }
+  }, [gameLoaded, year, eraIndex, nationId, gold, army, unitCounts, realmResources, buildings, fortifications, relations, ownedProvinces, log]);
 
   useEffect(() => {
     if (!gameLoaded) return;
-    setRealmResources(resources => ({ ...resources, [nationId]: { gold, army } }));
-  }, [gameLoaded, nationId, gold, army]);
+    setRealmResources(resources => ({ ...resources, [nationId]: { gold, army, units: unitCounts } }));
+  }, [gameLoaded, nationId, gold, army, unitCounts]);
 
   const selectEra = (index: number) => {
     const era = eras[index];
     setEraIndex(index); setYear(era.year); setShowEraPicker(false);
-    setOwnedProvinces(provinces); setNationId("bohemia"); setGold(1280); setArmy(4500); setBuildings(1); setFortifications({});
+    setOwnedProvinces(provinces); setNationId("bohemia"); setGold(1280); setArmy(4500); setUnitCounts({ infantry: 3000, archers: 1000, cavalry: 500 }); setBuildings(1); setFortifications({});
     setRelations({ empire: 24, poland: 12, france: 8, england: 5, denmark: 16, hungary: 21, byzantium: 0 });
     setLog([String(era.year) + ": " + era.event + ".", "Nová kapitola evropských dějin začíná."]);
     setNotice("Zahájili jste novou historickou kampaň.");
@@ -130,17 +132,21 @@ export default function GrandStrategy() {
     setNotice(`Vyslali jste poselstvo k dvoru: ${other?.name ?? "sousední mocnost"}.`);
     setLog(items => [`Diplomacie: navázali jste rozhovory s mocností ${other?.name ?? ""}.`, ...items].slice(0, 8));
   };
-  const recruit = () => {
-    if (gold < 120) { setNotice("Pokladnice nemá dostatek prostředků na nábor."); return; }
-    if (army >= 15000) { setNotice("Zemská hotovost dosáhla limitu 15 000 mužů."); return; }
-    setGold(g => g - 120); setArmy(a => Math.min(15000, a + 500));
-    setNotice("Do zemské hotovosti nastoupilo 500 nových mužů. Roční náklady na vojsko se zvýší.");
-    setLog(items => ["Vojsko: povoláno 500 nových pěšáků.", ...items].slice(0, 8));
+  const recruit = (kind: "infantry" | "archers" | "cavalry") => {
+    const unit = { infantry: { count: 500, cost: 120, label: "pěšáků" }, archers: { count: 300, cost: 150, label: "lučištníků" }, cavalry: { count: 150, cost: 220, label: "jezdců" } }[kind];
+    if (gold < unit.cost) { setNotice("Pokladnice nemá dostatek prostředků na tento nábor."); return; }
+    if (army + unit.count > 15000) { setNotice("Zemská hotovost dosáhla limitu 15 000 mužů."); return; }
+    setGold(g => g - unit.cost); setArmy(a => a + unit.count);
+    setUnitCounts(units => ({ ...units, [kind]: units[kind] + unit.count }));
+    setNotice(`Povoláno ${unit.count} ${unit.label}. Roční náklady na vojsko se zvýší.`);
+    setLog(items => [`Vojsko: povoláno ${unit.count} ${unit.label}.`, ...items].slice(0, 8));
   };
   const disband = () => {
-    if (army < 500) { setNotice("V armádě již není dost mužů k propuštění celého oddílu."); return; }
+    if (army < 500) { setNotice("V armádě již není dost mužů k propuštění."); return; }
+    let remaining = 500;
+    setUnitCounts(units => { const next = { ...units }; for (const kind of ["infantry", "archers", "cavalry"] as const) { const removed = Math.min(next[kind], remaining); next[kind] -= removed; remaining -= removed; } return next; });
     setArmy(a => Math.max(0, a - 500));
-    setNotice("500 mužů bylo propuštěno. Roční náklady na vojsko se sníží.");
+    setNotice("500 mužů bylo propuštěno, nejprve z pěchoty. Roční náklady se sníží.");
     setLog(items => ["Vojsko: 500 mužů bylo propuštěno do civilního života.", ...items].slice(0, 8));
   };
   const buildMarket = () => {
@@ -169,7 +175,9 @@ export default function GrandStrategy() {
     setNationId(id);
     const saved = realmResources[id];
     setGold(saved?.gold ?? realm.gold);
-    setArmy(saved?.army ?? Number(realm.army.replace(/[^0-9]/g, "")));
+    const nextArmy = saved?.army ?? Number(realm.army.replace(/[^0-9]/g, ""));
+    setArmy(nextArmy);
+    setUnitCounts(saved?.units ?? { infantry: Math.round(nextArmy * 0.67), archers: Math.round(nextArmy * 0.22), cavalry: nextArmy - Math.round(nextArmy * 0.67) - Math.round(nextArmy * 0.22) });
     setProvinceId(ownedProvinces.find(p => p.nation === id)?.id ?? "prague");
     setNotice(`Převzali jste vládu: ${realm.name}.`);
   };
@@ -186,6 +194,7 @@ export default function GrandStrategy() {
     setGold(g => Math.max(0, g - 90));
     const losses = Math.min(army, Math.floor(350 + Math.random() * 850));
     setArmy(a => Math.max(0, a - losses));
+    setUnitCounts(units => { const total = units.infantry + units.archers + units.cavalry || 1; const infLoss = Math.min(units.infantry, Math.round(losses * units.infantry / total)); const archLoss = Math.min(units.archers, Math.round(losses * units.archers / total)); const cavLoss = Math.min(units.cavalry, losses - infLoss - archLoss); return { infantry: units.infantry - infLoss, archers: units.archers - archLoss, cavalry: units.cavalry - cavLoss }; });
     if (success) {
       setOwnedProvinces(items => items.map(p => p.id === selectedProvince.id ? { ...p, nation: nationId } : p));
       setNotice(`Vítězství! ${selectedProvince.name} přešla pod vaši správu. Ztráty: ${losses.toLocaleString("cs-CZ")} mužů.`);
@@ -227,7 +236,7 @@ export default function GrandStrategy() {
           <aside className="gs-side-stack"><section className="gs-card gs-court-card"><div className="gs-card-head"><div><span className="gs-section-eyebrow">VAŠE PANSTVÍ</span><h3>{selectedNation.name}</h3></div><div className="gs-mini-crest" style={{background:selectedNation.color}}><Crown size={17}/></div></div><div className="gs-court-ruler">{selectedNation.ruler}<small>VLÁDNOUCÍ PANOVNÍK</small></div><div className="gs-court-stats"><div><span>Držené provincie</span><b>{ownProvinces.length || "—"}</b></div><div><span>Vojenská síla</span><b>{army.toLocaleString("cs-CZ")}</b></div><div><span>Stabilita země</span><b className="gs-green">Stabilní</b></div></div><button className="gs-outline-wide" onClick={() => setTab("economy")}>Spravovat panství <ChevronRight size={15}/></button></section>
           <section className="gs-card gs-event-card"><div className="gs-section-eyebrow">Z HISTORICKÝCH PRAMENŮ</div><div className="gs-quote-mark">“</div><p>{currentEra.text}</p><div className="gs-event-source">HISTORICKÝ KONTEXT • {year}</div></section></aside>
           <section className="gs-card gs-nations-card"><div className="gs-card-head"><div><span className="gs-section-eyebrow">MOCENSKÁ ROVNOVÁHA</span><h3>Evropské dvory</h3></div><button onClick={() => setTab("diplomacy")}>Diplomatická síť <ArrowUpRight size={14}/></button></div><div className="gs-nation-list">{nations.map(n=><button key={n.id} className={nationId===n.id?"selected":""} onClick={()=>changeRealm(n.id)}><span className="gs-nation-swatch" style={{background:n.color}}/><span className="gs-nation-name"><b>{n.name}</b><small>{n.ruler}</small></span><span className="gs-nation-army"><Shield size={14}/>{n.army}</span><ChevronRight size={15}/></button>)}</div></section>
-          <section className="gs-card gs-actions-card"><div className="gs-section-eyebrow">ROZHODNUTÍ RADY</div><h3>Co učiníte dál?</h3><div className="gs-action-grid"><button onClick={recruit} disabled={gold<120 || army>=15000}><span><Swords/></span><b>Posílit vojsko</b><small>Nábor 500 mužů · 120 zl.</small></button><button onClick={disband} disabled={army<500}><span><Shield/></span><b>Propustit oddíl</b><small>−500 mužů · nižší výdaje</small></button><button onClick={buildMarket}><span><Wheat/></span><b>Rozvíjet obchod</b><small>Nové tržiště · 180 zl.</small></button><button onClick={()=>setTab("diplomacy")}><span><Handshake/></span><b>Vyslat posly</b><small>Upevnit vztahy se sousedy</small></button></div></section>
+          <section className="gs-card gs-actions-card"><div className="gs-section-eyebrow">ROZHODNUTÍ RADY</div><h3>Co učiníte dál?</h3><div className="gs-army-composition"><div><b>Pěchota</b><strong>{unitCounts.infantry.toLocaleString("cs-CZ")}</strong><small>500 mužů · 120 zl.</small><button onClick={()=>recruit("infantry")} disabled={gold<120 || army+500>15000}>Povolat pěchotu</button></div><div><b>Lučištníci</b><strong>{unitCounts.archers.toLocaleString("cs-CZ")}</strong><small>300 mužů · 150 zl.</small><button onClick={()=>recruit("archers")} disabled={gold<150 || army+300>15000}>Povolat lučištníky</button></div><div><b>Jízda</b><strong>{unitCounts.cavalry.toLocaleString("cs-CZ")}</strong><small>150 mužů · 220 zl.</small><button onClick={()=>recruit("cavalry")} disabled={gold<220 || army+150>15000}>Povolat jízdu</button></div></div><div className="gs-action-grid"><button onClick={disband} disabled={army<500}><span><Shield/></span><b>Propustit oddíl</b><small>−500 mužů · nižší výdaje</small></button><button onClick={buildMarket}><span><Wheat/></span><b>Rozvíjet obchod</b><small>Nové tržiště · 180 zl.</small></button><button onClick={()=>setTab("diplomacy")}><span><Handshake/></span><b>Vyslat posly</b><small>Upevnit vztahy se sousedy</small></button></div></section>
         </div>}
         {tab === "map" && <div className="gs-two-col"><section className="gs-card gs-map-detail"><div className="gs-card-head"><div><span className="gs-section-eyebrow">ÚZEMÍ A HRANICE</span><h3>Provinční přehled</h3></div><span className="gs-map-badge">12 MODELových PROVINCIÍ</span></div><div className="gs-province-grid">{ownedProvinces.map(p=>{const owner=nations.find(n=>n.id===p.nation)!;return <button key={p.id} className={provinceId===p.id?"active":""} onClick={()=>setProvinceId(p.id)}><i style={{background:owner.color}}/><b>{p.name}</b><small>{owner.name}</small><span>+{p.income} zl. / rok</span></button>})}</div></section><section className="gs-card gs-province-detail"><div className="gs-section-eyebrow">VYBRANÁ PROVINCIE</div><h3>{selectedProvince.name}</h3><div className="gs-province-banner" style={{background:selectedOwner.color}}><Castle size={34}/><span>{selectedOwner.name}</span></div><p>{selectedProvince.desc}</p><div className="gs-province-stats"><div><span>Obyvatelstvo</span><b>{selectedProvince.people}</b></div><div><span>Roční výnos</span><b>{selectedProvince.income} zl.</b></div><div><span>Vlastník</span><b>{selectedOwner.name}</b></div><div><span>Opevnění</span><b>Úroveň {fortifications[selectedProvince.id] ?? 0} / 3</b></div><div><span>Dosah z vašich držav</span><b>{ownedProvinces.some(p => p.nation === nationId && p.neighbors.includes(selectedProvince.id)) ? "Dostupná hranice" : "Mimo dosah"}</b></div></div>{selectedProvince.nation !== nationId && <button className="gs-outline-wide gs-conquer" onClick={resolveProvince} disabled={army < 500 || gold < 90 || !ownedProvinces.some(p => p.nation === nationId && p.neighbors.includes(selectedProvince.id))}> <Swords size={15}/> Zahájit tažení · 90 zl.</button>}{selectedProvince.nation === nationId && <button className="gs-outline-wide" onClick={buildFortification} disabled={(fortifications[selectedProvince.id] ?? 0) >= 3 || gold < 150 + (fortifications[selectedProvince.id] ?? 0) * 100}><Castle size={15}/> Posílit opevnění · {150 + (fortifications[selectedProvince.id] ?? 0) * 100} zl.</button>}<button className="gs-outline-wide" onClick={()=>setTab("diplomacy")}>Jednat s vlastníkem <Handshake size={15}/></button></section></div>}
         {tab === "diplomacy" && <div className="gs-card gs-full-card"><div className="gs-card-head"><div><span className="gs-section-eyebrow">VYSLANECTVÍ A SMLOUVY</span><h3>Vztahy evropských dvorů</h3></div><span className="gs-map-badge">DIPLOMACIE</span></div><div className="gs-diplomacy-list">{nations.filter(n=>n.id!==nationId).map(n=>{const value=relations[n.id]??0;return <div className="gs-diplomacy-row" key={n.id}><i style={{background:n.color}}/><div className="gs-dip-name"><b>{n.name}</b><small>{n.ruler}</small></div><div className="gs-relation"><div><span>VZTAHY</span><b>{value>50?"Přátelské":value>15?"Srdečné":value>=0?"Neutrální":"Napjaté"}</b></div><div className="gs-meter"><i style={{width:`${Math.max(4,Math.min(100,(value+100)/2))}%`}}/></div></div><button onClick={()=>improveRelation(n.id)} disabled={gold<35}>Vyslat poselstvo · 35 zl.</button></div>})}</div></div>}
