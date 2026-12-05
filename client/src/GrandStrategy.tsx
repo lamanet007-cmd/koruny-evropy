@@ -53,6 +53,7 @@ export default function GrandStrategy() {
   const [gameLoaded, setGameLoaded] = useState(false);
   const [gold, setGold] = useState(1280);
   const [army, setArmy] = useState(4500);
+  const [realmResources, setRealmResources] = useState<Record<string, { gold: number; army: number }>>({});
   const [relations, setRelations] = useState<Record<string, number>>({ empire: 24, poland: 12, france: 8, england: 5, denmark: 16, hungary: 21, byzantium: 0 });
   const [log, setLog] = useState<string[]>(["Rok 1066: Vratislav II. upevňuje postavení českého knížete.", "Knížecí rada se sešla v Praze."]);
   const [notice, setNotice] = useState("Rada čeká na vaše rozhodnutí.");
@@ -76,6 +77,7 @@ export default function GrandStrategy() {
         if (typeof save.nationId === "string" && nations.some(n => n.id === save.nationId)) setNationId(save.nationId);
         if (typeof save.gold === "number") setGold(save.gold);
         if (typeof save.army === "number") setArmy(save.army);
+        if (save.realmResources && typeof save.realmResources === "object") setRealmResources(save.realmResources);
         if (typeof save.buildings === "number") setBuildings(save.buildings);
         if (save.relations && typeof save.relations === "object") setRelations(save.relations);
         if (Array.isArray(save.ownedProvinces) && save.ownedProvinces.length > 0 && save.ownedProvinces.every((p: any) => p && typeof p.id === "string" && typeof p.nation === "string" && typeof p.income === "number")) setOwnedProvinces(save.ownedProvinces);
@@ -87,8 +89,13 @@ export default function GrandStrategy() {
 
   useEffect(() => {
     if (!gameLoaded) return;
-    try { localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, buildings, relations, ownedProvinces, log })); } catch { setNotice("Uložení není dostupné — pokračujete pouze v této relaci."); }
-  }, [gameLoaded, year, eraIndex, nationId, gold, army, buildings, relations, ownedProvinces, log]);
+    try { localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, realmResources, buildings, relations, ownedProvinces, log })); } catch { setNotice("Uložení není dostupné — pokračujete pouze v této relaci."); }
+  }, [gameLoaded, year, eraIndex, nationId, gold, army, realmResources, buildings, relations, ownedProvinces, log]);
+
+  useEffect(() => {
+    if (!gameLoaded) return;
+    setRealmResources(resources => ({ ...resources, [nationId]: { gold, army } }));
+  }, [gameLoaded, nationId, gold, army]);
 
   const selectEra = (index: number) => {
     const era = eras[index];
@@ -136,7 +143,10 @@ export default function GrandStrategy() {
   const changeRealm = (id: string) => {
     const realm = nations.find(n => n.id === id);
     if (!realm) return;
-    setNationId(id); setGold(realm.gold); setArmy(Number(realm.army.replace(/[^0-9]/g, "")));
+    setNationId(id);
+    const saved = realmResources[id];
+    setGold(saved?.gold ?? realm.gold);
+    setArmy(saved?.army ?? Number(realm.army.replace(/[^0-9]/g, "")));
     setProvinceId(ownedProvinces.find(p => p.nation === id)?.id ?? "prague");
     setNotice(`Převzali jste vládu: ${realm.name}.`);
   };
@@ -145,12 +155,13 @@ export default function GrandStrategy() {
     const defender = nations.find(n => n.id === selectedProvince.nation);
     const defenderStrength = 1800 + selectedProvince.income * 260;
     const attackStrength = Math.max(500, army);
+    if (gold < 90) { setNotice("Na tažení nemáte dostatek zlata."); return; }
     const success = attackStrength + Math.floor(Math.random() * 2600) > defenderStrength + 1200;
+    setGold(g => Math.max(0, g - 90));
     const losses = Math.min(army, Math.floor(350 + Math.random() * 850));
     setArmy(a => Math.max(0, a - losses));
     if (success) {
       setOwnedProvinces(items => items.map(p => p.id === selectedProvince.id ? { ...p, nation: nationId } : p));
-      setGold(g => Math.max(0, g - 90));
       setNotice(`Vítězství! ${selectedProvince.name} přešla pod vaši správu. Ztráty: ${losses.toLocaleString("cs-CZ")} mužů.`);
       setLog(items => [`Válka: dobyli jste provincii ${selectedProvince.name} od mocnosti ${defender?.name ?? "nepřítele"}.`, ...items].slice(0, 12));
     } else {
