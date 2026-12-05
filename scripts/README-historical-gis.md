@@ -5,7 +5,7 @@ Tento importér připravuje ověřitelný vstup pro budoucí historickou vrstvu 
 ## Spuštění
 
 ```bash
-python -m pip install pyshp
+python -m pip install pyshp pyproj
 python scripts/import-bohemian-crown-1400.py
 ```
 
@@ -16,7 +16,7 @@ Skript načte seznam souborů přímo z Zenodo API, stáhne SHP/SHX/DBF/PRJ/CPG,
 - Původní soubory: `data/source/zenodo-18664927/`
 - Převod: `client/public/data/historical/bohemian-crown-1400.geojson`
 
-Výstupní GeoJSON zatím není importován do herního rendereru. Neprovádí se automatická generalizace, oprava hranic ani převod historických jednotek na dnešní herní provincie. Před nasazením je třeba určit transformaci CRS z přiloženého PRJ a zkontrolovat význam atributů.
+Výstupní GeoJSON zatím není importován do herního rendereru. Workflow jej po úspěšné validaci přiloží jako artefakt a při velikosti do 45 MiB se jej pokusí commitnout do repozitáře. Neprovádí se automatická generalizace, oprava hranic ani převod historických jednotek na dnešní herní provincie. Před nasazením je třeba určit transformaci CRS z přiloženého PRJ a zkontrolovat význam atributů.
 
 ## Zdroj a licence
 
