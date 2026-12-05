@@ -6,8 +6,8 @@ Usage:
   python scripts/import-bohemian-crown-1400.py
 
 The source shapefile is preserved under data/source/zenodo-18664927/.
-The converted GeoJSON is written to client/public/data/historical/bohemian-crown-1400.geojson.
-This script intentionally does not simplify or reinterpret historical attributes.
+The full-precision GeoJSON is written to client/public/data/historical/bohemian-crown-1400.geojson.
+A topology-preserving generalized display copy is written beside it for efficient map rendering.
 """
 from __future__ import annotations
 
@@ -17,12 +17,15 @@ import os
 import pathlib
 import urllib.request
 
+DISPLAY_TOLERANCE_DEGREES = 0.0008
+
 RECORD_ID = "18664927"
 SOURCE_NAME = "CZLands1400"
 EXPECTED_SHP_MD5 = "3925442a56983b7c6c0f60bdcbea82e1"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "data" / "source" / f"zenodo-{RECORD_ID}"
 OUTPUT = ROOT / "client" / "public" / "data" / "historical" / "bohemian-crown-1400.geojson"
+WEB_OUTPUT = ROOT / "client" / "public" / "data" / "historical" / "bohemian-crown-1400-web.geojson"
 REQUIRED = [".shp", ".shx", ".dbf", ".prj", ".cpg"]
 
 
@@ -40,8 +43,10 @@ def main() -> None:
     try:
         import shapefile
         from pyproj import CRS, Transformer
+        import shapely
+        from shapely.geometry import shape, mapping
     except ImportError as exc:
-        raise SystemExit("Chybí pyshp nebo pyproj. Nainstalujte je: python -m pip install pyshp pyproj") from exc
+        raise SystemExit("Chybí GIS závislosti. Nainstalujte je: python -m pip install pyshp pyproj shapely") from exc
 
     SOURCE_DIR.mkdir(parents=True, exist_ok=True)
     api_url = f"https://zenodo.org/api/records/{RECORD_ID}"
@@ -113,9 +118,42 @@ def main() -> None:
     temporary = OUTPUT.with_suffix(".geojson.tmp")
     temporary.write_text(json.dumps(collection, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     temporary.replace(OUTPUT)
+
+    # Build a compact browser layer while preserving shared polygon boundaries.
+    geometries = [shape(feature["geometry"]) for feature in features]
+    if not shapely.coverage_is_valid(geometries):
+        raise SystemExit("Zdrojové polygony netvoří validní coverage; odmítám automatickou generalizaci.")
+    simplified = shapely.coverage_simplify(
+        geometries, tolerance=DISPLAY_TOLERANCE_DEGREES, simplify_boundary=True
+    )
+    display_features = [
+        {"type": "Feature", "geometry": mapping(geometry), "properties": feature["properties"]}
+        for feature, geometry in zip(features, simplified)
+    ]
+    display_collection = {
+        **collection,
+        "name": "bohemian-crown-1400-web",
+        "metadata": {
+            **collection["metadata"],
+            "geometryNote": (
+                "Kartografická kopie pro vykreslení; sdílené hranice zachovány pomocí "
+                "topology-preserving coverage simplification. Plná geometrie je v "
+                "bohemian-crown-1400.geojson."
+            ),
+            "displayGeneralizationToleranceDegrees": DISPLAY_TOLERANCE_DEGREES,
+            "displaySimplification": "shapely.coverage_simplify"
+        },
+        "features": display_features
+    }
+    web_temporary = WEB_OUTPUT.with_suffix(".geojson.tmp")
+    web_temporary.write_text(
+        json.dumps(display_collection, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    web_temporary.replace(WEB_OUTPUT)
     print(f"OK: {len(features)} prvků -> {OUTPUT}")
+    print(f"Optimalizovaná mapa -> {WEB_OUTPUT}")
     print(f"Zdrojové CRS: {source_crs.to_string()}; výstupní CRS: EPSG:4326")
-    print("Atributy a topologie jsou zachovány; před zapojením do mapy je nutná kontrola geometrie a atributové legendy.")
+    print(f"Generalizace: {DISPLAY_TOLERANCE_DEGREES}°; počet polygonů: {len(simplified)}")
 
 
 if __name__ == "__main__":
