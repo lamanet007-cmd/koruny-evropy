@@ -127,3 +127,11 @@
   .gs-overview-map-card .gs-card-head>button{width:100%;justify-content:center;min-height:46px}
   .gs-overview-map-overlay{font-size:7px;letter-spacing:.2px}
 }
+
+
+.gs-map-detail-jump{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 13px;border:1px solid #78613b;border-radius:5px;background:#302a20;color:#f0d79d;font:700 10px Manrope,sans-serif}
+#gs-province-detail{scroll-margin-top:18px}
+@media(max-width:760px){
+  .gs-map-detail-jump{width:100%;min-height:48px;flex-basis:100%;font-size:11px}
+  #gs-province-detail{scroll-margin-top:82px}
+}
