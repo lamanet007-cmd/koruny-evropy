@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and convert the Zenodo 1400 Bohemian Crown GIS layer.
+"""Download, verify, reproject and convert the Zenodo 1400 Bohemian Crown GIS layer.
 
 Usage:
   python -m pip install pyshp
