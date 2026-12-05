@@ -61,13 +61,15 @@ export default function GrandStrategy() {
   const [notice, setNotice] = useState("Rada čeká na vaše rozhodnutí.");
   const [buildings, setBuildings] = useState(1);
   const [fortifications, setFortifications] = useState<Record<string, number>>({});
+  const [warWeariness, setWarWeariness] = useState(0);
   const [showEraPicker, setShowEraPicker] = useState(false);
   const selectedNation = nations.find(n => n.id === nationId) ?? nations[0];
   const selectedProvince = ownedProvinces.find(p => p.id === provinceId) ?? ownedProvinces[0];
   const selectedOwner = nations.find(n => n.id === selectedProvince.nation) ?? nations[0];
   const currentEra = eras[eraIndex];
   const ownProvinces = ownedProvinces.filter(p => p.nation === nationId);
-  const annualIncome = ownProvinces.reduce((sum, p) => sum + p.income, 0) + buildings * 3;
+  const grossIncome = ownProvinces.reduce((sum, p) => sum + p.income, 0) + buildings * 3;
+  const annualIncome = Math.max(0, grossIncome - Math.floor(warWeariness / 25) * 2);
   const annualUpkeep = 9 + Math.ceil(army / 500);
   const treasury = gold;
 
@@ -85,6 +87,7 @@ export default function GrandStrategy() {
         if (save.realmResources && typeof save.realmResources === "object") setRealmResources(save.realmResources);
         if (typeof save.buildings === "number") setBuildings(save.buildings);
         if (save.fortifications && typeof save.fortifications === "object") setFortifications(save.fortifications);
+        if (typeof save.warWeariness === "number") setWarWeariness(Math.max(0, Math.min(100, save.warWeariness)));
         if (save.relations && typeof save.relations === "object") setRelations(save.relations);
         if (Array.isArray(save.ownedProvinces) && save.ownedProvinces.length > 0 && save.ownedProvinces.every((p: any) => p && typeof p.id === "string" && typeof p.nation === "string" && typeof p.income === "number")) setOwnedProvinces(save.ownedProvinces);
         if (Array.isArray(save.log)) setLog(save.log);
@@ -95,8 +98,8 @@ export default function GrandStrategy() {
 
   useEffect(() => {
     if (!gameLoaded) return;
-    try { localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, unitCounts, realmResources, buildings, fortifications, relations, ownedProvinces, log })); } catch { setNotice("Uložení není dostupné — pokračujete pouze v této relaci."); }
-  }, [gameLoaded, year, eraIndex, nationId, gold, army, unitCounts, realmResources, buildings, fortifications, relations, ownedProvinces, log]);
+    try { localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, unitCounts, realmResources, buildings, fortifications, warWeariness, relations, ownedProvinces, log })); } catch { setNotice("Uložení není dostupné — pokračujete pouze v této relaci."); }
+  }, [gameLoaded, year, eraIndex, nationId, gold, army, unitCounts, realmResources, buildings, fortifications, warWeariness, relations, ownedProvinces, log]);
 
   useEffect(() => {
     if (!gameLoaded) return;
@@ -108,6 +111,7 @@ export default function GrandStrategy() {
     setEraIndex(index); setYear(era.year); setShowEraPicker(false);
     setOwnedProvinces(provinces); setNationId("bohemia"); setGold(1280); setArmy(4500); setUnitCounts({ infantry: 3000, archers: 1000, cavalry: 500 }); setBuildings(1); setFortifications({});
     setRelations({ empire: 24, poland: 12, france: 8, england: 5, denmark: 16, hungary: 21, byzantium: 0 });
+    setWarWeariness(0);
     setLog([String(era.year) + ": " + era.event + ".", "Nová kapitola evropských dějin začíná."]);
     setNotice("Zahájili jste novou historickou kampaň.");
   };
@@ -116,6 +120,7 @@ export default function GrandStrategy() {
     const net = annualIncome - annualUpkeep;
     setYear(next);
     setGold(g => Math.max(0, g + net));
+    setWarWeariness(value => Math.max(0, value - 4));
     const court = nations.filter(n => n.id !== nationId)[(next + eraIndex) % (nations.length - 1)];
     const yearlyEvent = next % 5 === 0
       ? ` Dvůr mocnosti ${court.name} pořádá zemský sněm a upevňuje svou správu.`
@@ -188,10 +193,12 @@ export default function GrandStrategy() {
     if (army < 500) { setNotice("Vaše vojsko je příliš oslabené k zahájení tažení."); return; }
     const defender = nations.find(n => n.id === selectedProvince.nation);
     const defenderStrength = 1800 + selectedProvince.income * 260 + (fortifications[selectedProvince.id] ?? 0) * 950;
-    const attackStrength = Math.max(500, unitCounts.infantry + unitCounts.archers * 1.15 + unitCounts.cavalry * 1.45);
+    const readiness = 1 - warWeariness * 0.0025;
+    const attackStrength = Math.max(500, (unitCounts.infantry + unitCounts.archers * 1.15 + unitCounts.cavalry * 1.45) * readiness);
     if (gold < 90) { setNotice("Na tažení nemáte dostatek zlata."); return; }
     const success = attackStrength + Math.floor(Math.random() * 2600) > defenderStrength + 1200;
     setGold(g => Math.max(0, g - 90));
+    setWarWeariness(value => Math.min(100, value + (success ? 10 : 16)));
     const losses = Math.min(army, Math.floor(350 + Math.random() * 850));
     setArmy(a => Math.max(0, a - losses));
     setUnitCounts(units => { const total = units.infantry + units.archers + units.cavalry || 1; const infLoss = Math.min(units.infantry, Math.round(losses * units.infantry / total)); const archLoss = Math.min(units.archers, losses - infLoss, Math.round(losses * units.archers / total)); const cavLoss = Math.min(units.cavalry, Math.max(0, losses - infLoss - archLoss)); return { infantry: units.infantry - infLoss, archers: units.archers - archLoss, cavalry: units.cavalry - cavLoss }; });
@@ -220,7 +227,7 @@ export default function GrandStrategy() {
 
       <div className="gs-commandbar">
         <div className="gs-ruler"><div className="gs-ruler-crest" style={{ background: selectedNation.color }}><Crown size={19}/></div><div><span>VLÁDCE</span><strong>{selectedNation.ruler}</strong><small>{selectedNation.name}</small></div><button className="gs-switch" onClick={() => setShowEraPicker(v => !v)}><ChevronDown size={16}/> ZMĚNIT ÉRU</button></div>
-        <div className="gs-resources"><div className="gs-resource"><Coins/><div><span>POKLADNICE</span><strong>{treasury.toLocaleString("cs-CZ")} <small>zl.</small></strong></div></div><div className="gs-resource"><TrendingUp/><div><span>ROČNÍ PŘÍJEM</span><strong>+{annualIncome} <small>zl.</small></strong></div></div><div className="gs-resource"><Shield/><div><span>VOJSKO</span><strong>{army.toLocaleString("cs-CZ")}</strong></div></div><button className="gs-next-year" onClick={endTurn}><Hourglass size={16}/> UKONČIT ROK <ChevronRight size={16}/></button></div>
+        <div className="gs-resources"><div className="gs-resource"><Coins/><div><span>POKLADNICE</span><strong>{treasury.toLocaleString("cs-CZ")} <small>zl.</small></strong></div></div><div className="gs-resource"><TrendingUp/><div><span>ROČNÍ PŘÍJEM</span><strong>+{annualIncome} <small>zl.</small></strong></div></div><div className="gs-resource"><Shield/><div><span>VOJSKO</span><strong>{army.toLocaleString("cs-CZ")}</strong></div></div><div className="gs-resource"><Scale/><div><span>VÁLEČNÉ VYČERPÁNÍ</span><strong>{warWeariness}<small> / 100</small></strong></div></div><button className="gs-next-year" onClick={endTurn}><Hourglass size={16}/> UKONČIT ROK <ChevronRight size={16}/></button></div>
       </div>
 
       {showEraPicker && <div className="gs-era-picker"><div className="gs-picker-head"><strong>Vyberte historickou kapitolu</strong><span>Výběr zakládá novou kampaň; politická mapa a seznam mocností jsou zatím zjednodušeným modelem</span></div><div className="gs-era-grid">{eras.map((e, i) => <button key={e.year} className={i === eraIndex ? "active" : ""} onClick={() => selectEra(i)}><span>{e.tag}</span><strong>{e.year}</strong><b>{e.title}</b><small>{e.event}</small></button>)}</div></div>}
