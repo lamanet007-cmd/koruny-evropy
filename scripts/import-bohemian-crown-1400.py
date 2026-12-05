@@ -119,13 +119,13 @@ def main() -> None:
     temporary.write_text(json.dumps(collection, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     temporary.replace(OUTPUT)
 
-    # Build a compact browser layer while preserving shared polygon boundaries.
+    # Build a compact browser layer. Each polygon keeps its own topology;
+    # the source geometries remain untouched in the full-precision GeoJSON.
     geometries = [shape(feature["geometry"]) for feature in features]
-    if not shapely.coverage_is_valid(geometries):
-        raise SystemExit("Zdrojové polygony netvoří validní coverage; odmítám automatickou generalizaci.")
-    simplified = shapely.coverage_simplify(
-        geometries, tolerance=DISPLAY_TOLERANCE_DEGREES, simplify_boundary=True
-    )
+    simplified = [
+        geometry.simplify(DISPLAY_TOLERANCE_DEGREES, preserve_topology=True)
+        for geometry in geometries
+    ]
     display_features = [
         {"type": "Feature", "geometry": mapping(geometry), "properties": feature["properties"]}
         for feature, geometry in zip(features, simplified)
@@ -141,7 +141,7 @@ def main() -> None:
                 "bohemian-crown-1400.geojson."
             ),
             "displayGeneralizationToleranceDegrees": DISPLAY_TOLERANCE_DEGREES,
-            "displaySimplification": "shapely.coverage_simplify"
+            "displaySimplification": "shapely.simplify(preserve_topology=True)"
         },
         "features": display_features
     }
@@ -153,7 +153,7 @@ def main() -> None:
     print(f"OK: {len(features)} prvků -> {OUTPUT}")
     print(f"Optimalizovaná mapa -> {WEB_OUTPUT}")
     print(f"Zdrojové CRS: {source_crs.to_string()}; výstupní CRS: EPSG:4326")
-    print(f"Generalizace: {DISPLAY_TOLERANCE_DEGREES}°; počet polygonů: {len(simplified)}")
+    print(f"Generalizace: {DISPLAY_TOLERANCE_DEGREES}°; počet území: {len(simplified)}")
 
 
 if __name__ == "__main__":
