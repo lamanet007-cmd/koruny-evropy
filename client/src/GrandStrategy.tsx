@@ -153,6 +153,9 @@ export default function GrandStrategy() {
   };
   const resolveProvince = () => {
     if (selectedProvince.nation === nationId) { setNotice("Tato provincie již patří vašemu panství."); return; }
+    const origin = ownedProvinces.find(p => p.nation === nationId && p.neighbors.includes(selectedProvince.id));
+    if (!origin) { setNotice("Tažení lze zahájit pouze do sousední provincie. Nejprve rozšiřte své pohraničí."); return; }
+    if (army < 500) { setNotice("Vaše vojsko je příliš oslabené k zahájení tažení."); return; }
     const defender = nations.find(n => n.id === selectedProvince.nation);
     const defenderStrength = 1800 + selectedProvince.income * 260;
     const attackStrength = Math.max(500, army);
