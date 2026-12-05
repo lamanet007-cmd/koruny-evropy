@@ -98,6 +98,8 @@ export default function GrandStrategy() {
   const annualUpkeep = 9 + Math.ceil(army / 500);
   const treasury = gold;
 
+  useEffect(() => { setMapFocus(false); }, [tab]);
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem("koruny-evropy-grand-save-v1");
