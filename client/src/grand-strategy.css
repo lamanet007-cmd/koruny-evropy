@@ -77,3 +77,18 @@
   .gs-field-army-card{padding:11px}
   .gs-field-army-icon{flex-basis:38px;height:38px}
 }
+
+
+.gs-map-detail-stage{margin-bottom:18px}
+.gs-map-detail-stage .gs-map-paper{min-height:390px}
+.gs-map-detail-stage .gs-map-paper svg{width:100%;height:auto;min-height:390px}
+.gs-map-detail-stage .gs-map-caption{pointer-events:none}
+@media(max-width:760px){
+  .gs-map-detail-stage .gs-map-paper{min-height:300px}
+  .gs-map-detail-stage .gs-map-paper svg{min-height:300px}
+  .gs-map-detail-stage .gs-map-footer{display:flex;flex-wrap:wrap;gap:8px}
+  .gs-map-detail-stage .gs-map-note{flex-basis:100%}
+  .gs-map-focus.gs-map-detail-stage{z-index:1200!important}
+  .gs-map-focus.gs-map-detail-stage .gs-map-paper{min-height:0;flex:1}
+  .gs-map-focus.gs-map-detail-stage .gs-map-paper svg{min-height:0;height:100%;max-height:none}
+}
