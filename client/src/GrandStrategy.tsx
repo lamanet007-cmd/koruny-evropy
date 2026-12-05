@@ -78,7 +78,7 @@ export default function GrandStrategy() {
         if (typeof save.army === "number") setArmy(save.army);
         if (typeof save.buildings === "number") setBuildings(save.buildings);
         if (save.relations && typeof save.relations === "object") setRelations(save.relations);
-        if (Array.isArray(save.ownedProvinces)) setOwnedProvinces(save.ownedProvinces);
+        if (Array.isArray(save.ownedProvinces) && save.ownedProvinces.length > 0 && save.ownedProvinces.every((p: any) => p && typeof p.id === "string" && typeof p.nation === "string" && typeof p.income === "number")) setOwnedProvinces(save.ownedProvinces);
         if (Array.isArray(save.log)) setLog(save.log);
       }
     } catch { localStorage.removeItem("koruny-evropy-grand-save-v1"); }
@@ -87,7 +87,7 @@ export default function GrandStrategy() {
 
   useEffect(() => {
     if (!gameLoaded) return;
-    localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, buildings, relations, ownedProvinces, log }));
+    try { localStorage.setItem("koruny-evropy-grand-save-v1", JSON.stringify({ year, eraIndex, nationId, gold, army, buildings, relations, ownedProvinces, log })); } catch { setNotice("Uložení není dostupné — pokračujete pouze v této relaci."); }
   }, [gameLoaded, year, eraIndex, nationId, gold, army, buildings, relations, ownedProvinces, log]);
 
   const selectEra = (index: number) => {
