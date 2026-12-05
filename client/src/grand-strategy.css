@@ -30,3 +30,23 @@
   .gs-map-caption{font-size:7px;letter-spacing:1px}
   .gs-map-footer{gap:9px;padding:10px;font-size:8px}
 }
+
+
+/* Focused map mode: a dedicated full-screen map surface on phones */
+.gs-map-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gs-map-head-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid #655438;background:#29251d;color:#e3c987;font:600 10px Manrope,sans-serif}
+.gs-map-focus{position:fixed!important;inset:0!important;z-index:1000!important;display:flex!important;flex-direction:column!important;margin:0!important;padding:clamp(12px,3vw,24px)!important;background:#171813!important;overflow:auto!important;border:0!important;border-radius:0!important}
+.gs-map-focus .gs-map-wrap{flex:1;min-height:0}
+.gs-map-focus .gs-map-paper{height:100%;min-height:65vh}
+.gs-map-focus .gs-map-paper svg{height:100%;max-height:calc(100vh - 230px)}
+@media(max-width:760px){
+  .gs-map-head-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .gs-map-head-actions button{min-height:48px;font-size:11px}
+  .gs-map-focus{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))!important;gap:10px}
+  .gs-map-focus .gs-card-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .gs-map-focus .gs-card-head h3{font-size:17px}
+  .gs-map-focus .gs-map-wrap{min-height:0;flex:1}
+  .gs-map-focus .gs-map-paper{height:100%;min-height:55vh}
+  .gs-map-focus .gs-map-paper svg{min-height:55vh;max-height:none}
+  .gs-map-focus .gs-map-footer{flex-wrap:wrap}
+}
