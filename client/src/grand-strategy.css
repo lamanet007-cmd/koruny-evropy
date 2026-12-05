@@ -155,3 +155,36 @@
 .gs-real-map:focus-visible{outline:2px solid #d5b66d;outline-offset:3px}
 .gs-real-map>svg{user-select:none;-webkit-user-select:none}
 @media(max-width:760px){.gs-map-search{width:100%;min-height:46px;grid-column:1/-1}.gs-map-head-actions{grid-template-columns:1fr 1fr}.gs-map-head-actions .gs-map-search{grid-column:1/-1}}
+
+
+/* Grand strategy map: territorial fills, readable layers and responsive command tools */
+.gs-map-detail-stage .gs-real-map{aspect-ratio:1000/780;min-height:520px;background:linear-gradient(145deg,#9db9b6,#78999d);border:1px solid #9a8b68;box-shadow:inset 0 0 70px #263e3a55,0 12px 32px #0005}
+.gs-map-detail-stage .gs-real-map>svg{width:100%;height:100%;min-height:520px;object-fit:contain;filter:drop-shadow(0 2px 1px #18201d44)}
+.gs-map-provinces,.gs-province-territories{isolation:isolate}
+.gs-province-polygon{transition:fill-opacity .16s ease,stroke .16s ease,stroke-width .16s ease;vector-effect:non-scaling-stroke}
+.gs-province-territories g:hover .gs-province-polygon{fill-opacity:.82;stroke:#fff0c7;stroke-width:2.4}
+.gs-province-territories g:focus-visible{outline:none}
+.gs-province-territories g:focus-visible .gs-province-polygon{stroke:#fff4c9;stroke-width:4;fill-opacity:.9}
+.gs-map-layerbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;background:#1a1b17;border-bottom:1px solid #4b422f}
+.gs-map-layerbar button{min-height:38px;padding:8px 13px;border:1px solid #66563a;border-radius:4px;background:#28271f;color:#cbbd9e;font:600 10px Manrope,sans-serif;letter-spacing:.3px;white-space:nowrap}
+.gs-map-layerbar button.active{background:#4b402a;border-color:#d0ad67;color:#ffe5a8;box-shadow:inset 0 -2px #d0ad67}
+.gs-map-legend{display:flex;gap:12px;flex-wrap:wrap;padding:10px 15px;background:#22231e;border-bottom:1px solid #45402f}
+.gs-map-legend span{display:inline-flex;align-items:center;gap:6px;color:#c7bda7;font-size:10px}
+.gs-map-legend i{width:10px;height:10px;border:1px solid #f0dfc0;border-radius:2px;display:inline-block}
+.gs-map-wrap{padding:14px;background:linear-gradient(135deg,#25251f,#181a17)}
+.gs-map-search{min-width:210px}
+.gs-map-zoom{box-shadow:0 3px 14px #0006;backdrop-filter:blur(8px)}
+.gs-map-caption{z-index:2;max-width:calc(100% - 24px);line-height:1.5}
+.gs-map-detail-stage .gs-map-footer{align-items:center;gap:12px}
+.gs-map-detail-stage .gs-map-detail-jump{min-height:38px;padding:8px 12px;border:1px solid #8a7042;border-radius:4px;background:#332d20;color:#f0d79d;display:inline-flex;align-items:center;gap:7px}
+@media(max-width:760px){
+ .gs-map-detail-stage .gs-real-map{aspect-ratio:4/5;min-height:420px;max-height:70vh}
+ .gs-map-detail-stage .gs-real-map>svg{min-height:420px;height:100%;object-fit:contain}
+ .gs-map-layerbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
+ .gs-map-layerbar button{min-height:44px;padding:8px 5px;font-size:9px;white-space:normal}
+ .gs-map-legend{gap:8px;padding:9px}
+ .gs-map-legend span{font-size:9px}
+ .gs-map-wrap{padding:6px}
+ .gs-map-detail-stage .gs-map-footer{display:flex;align-items:flex-start}
+}
+@media(max-width:430px){.gs-map-layerbar{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-map-detail-stage .gs-real-map{min-height:360px}.gs-map-detail-stage .gs-real-map>svg{min-height:360px}}
