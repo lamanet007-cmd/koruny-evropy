@@ -188,13 +188,13 @@ export default function GrandStrategy() {
     if (army < 500) { setNotice("Vaše vojsko je příliš oslabené k zahájení tažení."); return; }
     const defender = nations.find(n => n.id === selectedProvince.nation);
     const defenderStrength = 1800 + selectedProvince.income * 260 + (fortifications[selectedProvince.id] ?? 0) * 950;
-    const attackStrength = Math.max(500, army);
+    const attackStrength = Math.max(500, unitCounts.infantry + unitCounts.archers * 1.15 + unitCounts.cavalry * 1.45);
     if (gold < 90) { setNotice("Na tažení nemáte dostatek zlata."); return; }
     const success = attackStrength + Math.floor(Math.random() * 2600) > defenderStrength + 1200;
     setGold(g => Math.max(0, g - 90));
     const losses = Math.min(army, Math.floor(350 + Math.random() * 850));
     setArmy(a => Math.max(0, a - losses));
-    setUnitCounts(units => { const total = units.infantry + units.archers + units.cavalry || 1; const infLoss = Math.min(units.infantry, Math.round(losses * units.infantry / total)); const archLoss = Math.min(units.archers, Math.round(losses * units.archers / total)); const cavLoss = Math.min(units.cavalry, losses - infLoss - archLoss); return { infantry: units.infantry - infLoss, archers: units.archers - archLoss, cavalry: units.cavalry - cavLoss }; });
+    setUnitCounts(units => { const total = units.infantry + units.archers + units.cavalry || 1; const infLoss = Math.min(units.infantry, Math.round(losses * units.infantry / total)); const archLoss = Math.min(units.archers, losses - infLoss, Math.round(losses * units.archers / total)); const cavLoss = Math.min(units.cavalry, Math.max(0, losses - infLoss - archLoss)); return { infantry: units.infantry - infLoss, archers: units.archers - archLoss, cavalry: units.cavalry - cavLoss }; });
     if (success) {
       setOwnedProvinces(items => items.map(p => p.id === selectedProvince.id ? { ...p, nation: nationId } : p));
       setNotice(`Vítězství! ${selectedProvince.name} přešla pod vaši správu. Ztráty: ${losses.toLocaleString("cs-CZ")} mužů.`);
