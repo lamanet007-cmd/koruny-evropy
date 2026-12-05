@@ -92,3 +92,25 @@
   .gs-map-focus.gs-map-detail-stage .gs-map-paper{min-height:0;flex:1}
   .gs-map-focus.gs-map-detail-stage .gs-map-paper svg{min-height:0;height:100%;max-height:none}
 }
+
+
+/* Real geographic Europe map: Natural Earth 1:50m */
+.gs-real-map{position:relative;background:#88aeb1!important;border:1px solid #6f7666!important;border-radius:9px;min-height:0!important;aspect-ratio:5/4;overflow:hidden}
+.gs-real-map>svg{display:block;width:100%;height:auto;min-height:0!important;max-height:none!important;background:#8eafb0;transition:transform .18s ease-out;transform-origin:center}
+.gs-real-map .gs-real-countries path{stroke:#8b7b60;stroke-width:1.15;stroke-linejoin:round}
+.gs-real-map .gs-map-citylabels{pointer-events:none}
+.gs-real-map .gs-map-caption{position:absolute;left:10px;bottom:9px;padding:6px 9px;border-radius:4px;background:rgba(29,39,36,.78);color:#e6dfc9;font:600 8px Manrope,sans-serif;letter-spacing:.8px}
+.gs-real-map .gs-map-zoom{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:4px;padding:5px;border:1px solid #746a55;border-radius:6px;background:rgba(30,34,30,.9);color:#f0dfbd}
+.gs-real-map .gs-map-zoom button{width:36px;height:36px;min-height:36px;border:1px solid #756448;border-radius:4px;background:#3a3529;color:#f0dfbd;font-size:20px}
+.gs-real-map .gs-map-zoom span{min-width:48px;text-align:center;font-size:10px}
+.gs-real-map .gs-map-geolabels{pointer-events:none}
+.gs-map-detail-stage .gs-real-map{min-height:0!important}
+.gs-map-detail-stage .gs-real-map>svg{min-height:0!important}
+@media(max-width:760px){
+  .gs-map-detail-stage .gs-real-map{aspect-ratio:4/5;min-height:0!important;max-height:68vh}
+  .gs-map-detail-stage .gs-real-map>svg{width:100%;height:100%;object-fit:contain}
+  .gs-map-focus.gs-map-detail-stage .gs-real-map{aspect-ratio:auto;max-height:none;min-height:0!important;flex:1}
+  .gs-map-focus.gs-map-detail-stage .gs-real-map>svg{height:100%;width:100%}
+  .gs-real-map .gs-map-caption{font-size:7px;letter-spacing:.2px;max-width:calc(100% - 20px)}
+  .gs-real-map .gs-map-zoom button{width:40px;height:40px;min-height:40px}
+}
