@@ -114,3 +114,16 @@
   .gs-real-map .gs-map-caption{font-size:7px;letter-spacing:.2px;max-width:calc(100% - 20px)}
   .gs-real-map .gs-map-zoom button{width:40px;height:40px;min-height:40px}
 }
+
+
+.gs-overview-real-map{position:relative;overflow:hidden;border:1px solid #6d6856;border-radius:8px;background:#8eafb0;aspect-ratio:16/9}
+.gs-overview-real-map svg{display:block;width:100%;height:100%;object-fit:contain}
+.gs-overview-map-overlay{position:absolute;left:10px;bottom:10px;padding:7px 10px;background:rgba(29,39,36,.82);color:#e6dfc9;border-radius:4px;font:600 8px Manrope,sans-serif;letter-spacing:.8px}
+.gs-overview-map-card .gs-card-head>button{display:flex;align-items:center;gap:6px;min-height:42px;padding:9px 13px;border:1px solid #655438;background:#29251d;color:#e3c987;font:600 10px Manrope,sans-serif}
+.gs-map-provinces-muted{opacity:.82}
+@media(max-width:760px){
+  .gs-overview-real-map{aspect-ratio:4/3}
+  .gs-overview-map-card .gs-card-head{align-items:flex-start;flex-direction:column;gap:10px}
+  .gs-overview-map-card .gs-card-head>button{width:100%;justify-content:center;min-height:46px}
+  .gs-overview-map-overlay{font-size:7px;letter-spacing:.2px}
+}
