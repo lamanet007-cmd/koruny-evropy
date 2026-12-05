@@ -68,10 +68,22 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Rebase onto the latest main: other commits may land while GIS data downloads.
+          git fetch origin main
+          git rebase origin/main
           git add "$FILE"
           if git diff --cached --quiet; then
             echo "No dataset changes to commit."
             exit 0
           fi
           git commit -m "Import verified Bohemian Crown GIS layer for 1400"
-          git push
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push; then
+              exit 0
+            fi
+            echo "Push attempt ${attempt} raced with another commit; retrying."
+          done
+          echo "Could not push GIS dataset after three attempts."
+          exit 1
