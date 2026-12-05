@@ -144,3 +144,14 @@
   .gs-map-legend{flex-wrap:nowrap;overflow-x:auto;gap:13px;padding:8px 2px;scrollbar-width:none}
   .gs-map-legend span{font-size:8px}
 }
+
+
+/* Strategic map navigation controls */
+.gs-map-search{min-width:190px;min-height:42px;padding:8px 12px;border:1px solid #756448;border-radius:5px;background:#1f241f;color:#f0dfbd;font:500 12px Manrope,sans-serif;outline-offset:3px}
+.gs-map-search::placeholder{color:#b4aa91}
+.gs-map-search:focus{border-color:#d5b66d;box-shadow:0 0 0 2px #d5b66d33}
+.gs-real-map{cursor:grab;user-select:none;-webkit-user-select:none}
+.gs-real-map:active{cursor:grabbing}
+.gs-real-map:focus-visible{outline:2px solid #d5b66d;outline-offset:3px}
+.gs-real-map>svg{user-select:none;-webkit-user-select:none}
+@media(max-width:760px){.gs-map-search{width:100%;min-height:46px;grid-column:1/-1}.gs-map-head-actions{grid-template-columns:1fr 1fr}.gs-map-head-actions .gs-map-search{grid-column:1/-1}}
