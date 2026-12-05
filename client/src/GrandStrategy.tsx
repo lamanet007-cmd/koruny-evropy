@@ -131,6 +131,19 @@ export default function GrandStrategy() {
     setRelations(r => Object.fromEntries(Object.entries(r).map(([id, value]) => [id, Math.max(-100, Math.min(100, value + (next % 4 === 0 ? 1 : 0)))])));
     setLog(items => [`Rok ${next}: příjmy +${annualIncome} zl., náklady −${annualUpkeep} zl., čistý výnos ${net} zl.${yearlyEvent}`, ...items].slice(0, 12));
     setNotice(`Rok ${next} — čistý roční výnos ${net} zl. Nepokoje: ${Math.max(0, Math.min(100, unrest + (net < 0 ? 8 : warWeariness >= 60 ? 3 : -3)))}/100.`);
+    const nextUnrest = Math.max(0, Math.min(100, unrest + (net < 0 ? 8 : warWeariness >= 60 ? 3 : -3)));
+    if (nextUnrest >= 80) {
+      const rebelProvince = ownedProvinces.find(p => p.nation === nationId && p.id !== "prague" && p.neighbors.some(id => ownedProvinces.some(other => other.id === id && other.nation !== nationId)));
+      if (rebelProvince) {
+        const rivalId = rebelProvince.neighbors.map(id => ownedProvinces.find(other => other.id === id && other.nation !== nationId)?.nation).find(Boolean);
+        if (rivalId) {
+          setOwnedProvinces(items => items.map(p => p.id === rebelProvince.id ? { ...p, nation: rivalId } : p));
+          setUnrest(38);
+          setLog(items => [`Rok ${next}: povstání! Provincie ${rebelProvince.name} se odtrhla od panství a přešla pod vliv sousední mocnosti.`, ...items].slice(0, 12));
+          setNotice(`Povstání v provincii ${rebelProvince.name}! Ztráta území snížila nepokoje, ale oslabila vaše panství.`);
+        }
+      }
+    }
   };
   const calmUnrest = () => {
     if (gold < 80) { setNotice("Na mimořádné dávky a smírčí jednání nemáte dostatek zlata."); return; }
