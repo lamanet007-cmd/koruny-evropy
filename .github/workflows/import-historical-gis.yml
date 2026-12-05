@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install GIS conversion dependencies
-        run: python -m pip install --disable-pip-version-check pyshp pyproj
+        run: python -m pip install --disable-pip-version-check pyshp pyproj shapely
 
       - name: Download, verify and convert Zenodo source
         run: python scripts/import-bohemian-crown-1400.py
@@ -47,19 +47,27 @@ jobs:
           assert data.get("metadata", {}).get("outputCrs") == "EPSG:4326"
           print(f"Features: {len(data['features'])}")
           print(f"Size: {path.stat().st_size / 1024 / 1024:.2f} MiB")
+          web_path = Path("client/public/data/historical/bohemian-crown-1400-web.geojson")
+          web = json.loads(web_path.read_text(encoding="utf-8"))
+          assert web.get("type") == "FeatureCollection"
+          assert len(web.get("features", [])) == len(data["features"])
+          assert web.get("metadata", {}).get("displaySimplification") == "shapely.coverage_simplify"
+          print(f"Display layer size: {web_path.stat().st_size / 1024 / 1024:.2f} MiB")
           PY
 
       - name: Upload converted GIS dataset as an artifact
         uses: actions/upload-artifact@v4
         with:
           name: bohemian-crown-1400-geojson
-          path: client/public/data/historical/bohemian-crown-1400.geojson
+          path: |
+            client/public/data/historical/bohemian-crown-1400.geojson
+            client/public/data/historical/bohemian-crown-1400-web.geojson
           if-no-files-found: error
           retention-days: 14
 
       - name: Commit dataset when it fits GitHub repository limits
         run: |
-          FILE="client/public/data/historical/bohemian-crown-1400.geojson"
+          FILE="client/public/data/historical/bohemian-crown-1400-web.geojson"
           SIZE=$(stat -c%s "$FILE")
           MAX=$((45 * 1024 * 1024))
           if [ "$SIZE" -gt "$MAX" ]; then
