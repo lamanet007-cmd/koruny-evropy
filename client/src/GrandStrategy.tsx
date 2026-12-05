@@ -9,9 +9,9 @@ import "./grand-strategy.css";
 
 type Nation = { id: string; name: string; ruler: string; color: string; gold: number; income: number; army: string; };
 const nations: Nation[] = [
-  { id: "bohemia", name: "České království", ruler: "Vratislav II.", color: "#bd5548", gold: 1280, income: 46, army: "4 500" },
+  { id: "bohemia", name: "České knížectví", ruler: "Vratislav II.", color: "#bd5548", gold: 1280, income: 46, army: "4 500" },
   { id: "empire", name: "Svatá říše římská", ruler: "Jindřich IV.", color: "#c5a15b", gold: 5200, income: 124, army: "18 000" },
-  { id: "poland", name: "Polské knížectví", ruler: "Boleslav II. Smělý", color: "#7c9a67", gold: 1840, income: 58, army: "6 200" },
+  { id: "poland", name: "Polské knížectví", ruler: "Boleslav II. Štědrý", color: "#7c9a67", gold: 1840, income: 58, army: "6 200" },
   { id: "france", name: "Francouzské království", ruler: "Filip I.", color: "#6689b1", gold: 3250, income: 96, army: "12 000" },
   { id: "england", name: "Anglické království", ruler: "Vilém I. Dobyvatel", color: "#7197b0", gold: 2640, income: 77, army: "10 000" },
   { id: "denmark", name: "Dánské království", ruler: "Sven II. Estridsen", color: "#ad7956", gold: 1450, income: 42, army: "5 000" },
@@ -20,7 +20,7 @@ const nations: Nation[] = [
 ];
 
 const eras = [
-  { year: 1066, title: "Věk korun", subtitle: "Evropa po normanském dobytí Anglie", tag: "RANÝ STŘEDOVĚK", text: "Vilém Dobyvatel upevňuje moc v Anglii. Svatá říše římská zápasí s papežstvím a český kníže Vratislav II. hledá cestu k posílení svého postavení.", event: "Bitva u Hastingsu", detail: "Normanské vítězství u Hastingsu otevřelo Vilémovi cestu k anglické koruně. Proměnilo politickou mapu Britských ostrovů." },
+  { year: 1066, title: "Věk korun", subtitle: "Evropa po normanském dobytí Anglie", tag: "RANÝ STŘEDOVĚK", text: "Vilém I. upevňuje normanskou vládu v Anglii. Jindřich IV. vládne v říši, Boleslav II. v Polsku a Vratislav II. je českým knížetem — královský titul získá až roku 1085/1086.", event: "Bitva u Hastingsu", detail: "Normanské vítězství u Hastingsu 14. října 1066 otevřelo Vilémovi cestu k anglické koruně. Změnilo elity, držbu půdy i vazby Anglie na kontinent." },
   { year: 1214, title: "Souboj králů", subtitle: "Evropa Filipa Augusta a Jana Bezzemka", tag: "VRCHOLNÝ STŘEDOVĚK", text: "Francouzská monarchie sílí. Koalice Jana Bezzemka a císaře Oty IV. se střetává s Filipem II. Augustem v boji o převahu v západní Evropě.", event: "Bitva u Bouvines", detail: "Vítězství Filipa II. Augusta 27. července 1214 zásadně posílilo francouzskou korunu a oslabilo postavení anglického krále na kontinentu." },
   { year: 1419, title: "Čas husitů", subtitle: "Krize královské moci v českých zemích", tag: "POZDNÍ STŘEDOVĚK", text: "Po smrti Václava IV. se české země ocitají v hluboké krizi. Náboženské napětí přerůstá v revoluci, která otřese celou střední Evropou.", event: "První pražská defenestrace", detail: "Dne 30. července 1419 byli novoměstští konšelé svrženi z oken radnice. Událost se stala jedním ze spouštěčů husitských válek." },
   { year: 1618, title: "Věk střelného prachu", subtitle: "Evropa na prahu třicetileté války", tag: "RANÝ NOVOVĚK", text: "Konfesijní napětí, dynastické ambice a soupeření Habsburků s protestantskými stavy přivádějí Evropu na pokraj rozsáhlého konfliktu.", event: "Pražská defenestrace", detail: "Dne 23. května 1618 byli místodržící vyhozeni z oken Pražského hradu. České stavovské povstání se stalo počátkem třicetileté války." },
@@ -54,7 +54,7 @@ export default function GrandStrategy() {
   const [gold, setGold] = useState(1280);
   const [army, setArmy] = useState(4500);
   const [relations, setRelations] = useState<Record<string, number>>({ empire: 24, poland: 12, france: 8, england: 5, denmark: 16, hungary: 21, byzantium: 0 });
-  const [log, setLog] = useState<string[]>(["Rok 1066: Vratislav II. upevnil své postavení v českých zemích.", "Královská rada se sešla v Praze."]);
+  const [log, setLog] = useState<string[]>(["Rok 1066: Vratislav II. upevňuje postavení českého knížete.", "Knížecí rada se sešla v Praze."]);
   const [notice, setNotice] = useState("Rada čeká na vaše rozhodnutí.");
   const [buildings, setBuildings] = useState(1);
   const [showEraPicker, setShowEraPicker] = useState(false);
