@@ -135,3 +135,12 @@
   .gs-map-detail-jump{width:100%;min-height:48px;flex-basis:100%;font-size:11px}
   #gs-province-detail{scroll-margin-top:82px}
 }
+
+
+.gs-map-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 2px;color:#c5b99f}
+.gs-map-legend span{display:inline-flex;align-items:center;gap:6px;font:600 9px Manrope,sans-serif;white-space:nowrap}
+.gs-map-legend i{width:9px;height:9px;border:1px solid #e8d8b8;border-radius:50%;box-shadow:0 0 0 2px #302b22;display:inline-block}
+@media(max-width:760px){
+  .gs-map-legend{flex-wrap:nowrap;overflow-x:auto;gap:13px;padding:8px 2px;scrollbar-width:none}
+  .gs-map-legend span{font-size:8px}
+}
