@@ -39,8 +39,9 @@ def download(url: str, destination: pathlib.Path) -> None:
 def main() -> None:
     try:
         import shapefile
+        from pyproj import CRS, Transformer
     except ImportError as exc:
-        raise SystemExit("Chybí pyshp. Nainstalujte jej: python -m pip install pyshp") from exc
+        raise SystemExit("Chybí pyshp nebo pyproj. Nainstalujte je: python -m pip install pyshp pyproj") from exc
 
     SOURCE_DIR.mkdir(parents=True, exist_ok=True)
     api_url = f"https://zenodo.org/api/records/{RECORD_ID}"
@@ -63,6 +64,18 @@ def main() -> None:
     if digest != EXPECTED_SHP_MD5:
         raise SystemExit(f"MD5 SHP nesouhlasí: {digest}; očekáváno {EXPECTED_SHP_MD5}")
 
+    projection_text = (SOURCE_DIR / f"{SOURCE_NAME}.prj").read_text(encoding="utf-8")
+    source_crs = CRS.from_wkt(projection_text)
+    transformer = Transformer.from_crs(source_crs, CRS.from_epsg(4326), always_xy=True)
+
+    def reproject_coordinates(value):
+        if isinstance(value, (list, tuple)) and len(value) >= 2 and isinstance(value[0], (int, float)) and isinstance(value[1], (int, float)):
+            x, y = transformer.transform(value[0], value[1])
+            return [x, y, *value[2:]]
+        if isinstance(value, (list, tuple)):
+            return [reproject_coordinates(item) for item in value]
+        raise ValueError(f"Neočekávaná souřadnice v geometrii: {value!r}")
+
     reader = shapefile.Reader(str(shp_path), encoding="utf-8")
     fields = [field[0] for field in reader.fields[1:]]
     features = []
@@ -70,6 +83,8 @@ def main() -> None:
         geometry = shape_record.shape.__geo_interface__
         if not geometry or geometry.get("type") == "Null":
             continue
+        geometry = dict(geometry)
+        geometry["coordinates"] = reproject_coordinates(geometry["coordinates"])
         properties = dict(zip(fields, shape_record.record))
         features.append({"type": "Feature", "geometry": geometry, "properties": properties})
 
@@ -87,8 +102,10 @@ def main() -> None:
             "sourceFile": f"{SOURCE_NAME}.shp",
             "sourceMd5": digest,
             "featureCount": len(features),
-            "crsNote": "Původní CRS viz přiložený PRJ; souřadnice nebyly tímto skriptem reprojektovány.",
-            "geometryNote": "Původní geometrie a atributy bez generalizace a bez interpretace hranic."
+            "sourceCrs": source_crs.to_string(),
+            "sourceCrsWkt": source_crs.to_wkt(),
+            "outputCrs": "EPSG:4326",
+            "geometryNote": "Původní geometrie a atributy; souřadnice pouze reprojektovány do WGS84, bez generalizace a bez interpretace hranic."
         },
         "features": features
     }
@@ -97,7 +114,8 @@ def main() -> None:
     temporary.write_text(json.dumps(collection, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     temporary.replace(OUTPUT)
     print(f"OK: {len(features)} prvků -> {OUTPUT}")
-    print("Původní CRS a atributy jsou zachovány; před zobrazením je nutná kontrola PRJ a transformace do mapového CRS.")
+    print(f"Zdrojové CRS: {source_crs.to_string()}; výstupní CRS: EPSG:4326")
+    print("Atributy a topologie jsou zachovány; před zapojením do mapy je nutná kontrola geometrie a atributové legendy.")
 
 
 if __name__ == "__main__":
